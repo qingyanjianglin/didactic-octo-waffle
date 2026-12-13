@@ -1,0 +1,30 @@
+#fieldTask{white-space:pre-line}
+body[data-mode=roam] #overlay{display:block;position:absolute;inset:0;padding:0;background:#10221f;overflow:hidden;user-select:none;-webkit-user-select:none;--edgeL:max(10px,env(safe-area-inset-left));--edgeR:max(10px,env(safe-area-inset-right))}
+#valley{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body[data-mode=roam] #soundButton{position:absolute;right:max(8px,env(safe-area-inset-right));top:7px;bottom:auto;left:auto;font-size:12px;padding:4px 8px;min-height:35px}
+.jourInfo,.jourHead,.jourFoot,#stick14,#enter14{position:absolute;filter:drop-shadow(0 2px 4px #06151655)}
+.jourInfo,.jourFoot small,.jourHead button,.jourFoot button{border-radius:5px;background:linear-gradient(115deg,#0d2728f5,#132c30e6);border:1px solid #e0c8988f;color:#ffebc2;font-size:clamp(12px,1.63vw,16px);white-space:nowrap}
+.jourInfo{top:8px;left:var(--edgeL);padding:6px 10px;pointer-events:none}
+.jourHead{top:7px;right:calc(var(--edgeR) + 54px);display:flex;gap:4px}
+.jourFoot{bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center}
+.jourFoot small{display:block;margin:0 auto 4px;padding:2px 9px;color:white;font-size:clamp(11px,1.52vw,15px);width:max-content;pointer-events:none}
+#overlay .jourHead button,#overlay .jourFoot button{padding:4px clamp(7px,1.3vw,14px);min-height:36px}
+#overlay .jourFoot button{min-width:68px;margin:0 2px}
+#stick14{display:grid;place-items:center;touch-action:none;width:clamp(84px,26vh,125px);aspect-ratio:1;bottom:max(18px,env(safe-area-inset-bottom));left:calc(var(--edgeL) + 12px);border-radius:50%;background:radial-gradient(circle,#0c202738,#06141486);border:2px solid #fff1c499;box-shadow:inset 0 0 0 6px #f9ffff1c}
+#stick14 i{width:38%;height:38%;border-radius:100%;border:2px solid #fff7d5;background:radial-gradient(#ebf9e3,#78b7a9ca);box-shadow:0 0 8px #1a3835}
+#overlay #enter14{right:calc(var(--edgeR) + 12px);bottom:max(22px,env(safe-area-inset-bottom));border-radius:50%;width:clamp(82px,22vh,103px);height:clamp(82px,22vh,103px);border:2px solid #fff0bd;color:#fff3ce;font:bold clamp(14px,2vw,18px) 'Songti SC',serif;padding:0;background:radial-gradient(#825423ef,#382815fa);box-shadow:inset 0 0 0 4px #493719,inset 0 0 0 5px #fcd689,0 2px 10px #3928137a}
+#overlay #enter14:active{filter:brightness(1.45)}
+@media(max-width:710px){#overlay .jourHead button{padding:3px 6px}.jourInfo{font-size:11px;padding:7px 5px}.jourHead{gap:2px}}
+@media(max-width:600px) and (orientation:landscape){.jourInfo{top:46px;padding:2px 5px}}
+#overlay .saga.crest .panorama{background:var(--vista) center/contain no-repeat,radial-gradient(#48574e,#0a1d1f)}
+.ties{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:100%;background:linear-gradient(28deg,transparent 49.4%,#ffc97595 50%,transparent 50.6%),linear-gradient(-28deg,transparent 49.4%,#ffc97595 50%,transparent 50.6%),#0a1e23aa;gap:5px 16%;padding:4px}
+#overlay .ties button{display:grid;grid-template-columns:33% auto;grid-template-rows:1fr 1fr;min-width:0;min-height:0;padding:3px;background:#14292aeb;border-color:#978762;font-size:clamp(12px,1.7vw,18px);text-align:left}
+#overlay .ties button img{grid-row:1/3;width:100%;height:100%;object-fit:contain;min-height:0}
+.ties b{align-self:end}.ties small{color:#ffe6af;font-size:clamp(10px,1.4vw,16px)}
+.ties strong{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#ffdc98;color:#2c2212;border-radius:50%;padding:8px;font-size:14px}
+.squadField .arc14{height:6px;position:absolute;z-index:18;pointer-events:none;transform-origin:left center;animation:impact14 .66s both;background:linear-gradient(90deg,transparent,hsl(var(--hue) 99% 74%),#fff);border-radius:50%;box-shadow:0 0 16px hsl(var(--hue) 100% 65%)}
+.arc14::after{content:'';position:absolute;right:-18px;top:-18px;width:38px;height:38px;box-shadow:0 0 18px #fffb,0 0 22px hsl(var(--hue) 100% 65%) inset;border:2px solid white;border-radius:50%;animation:ring14 .57s ease-out both}
+.squadField .arc1{border-top:2px dashed #fff;height:12px}.squadField .arc2{height:22px;clip-path:polygon(0 48%,56% 5%,48% 42%,100% 50%,38% 96%,50% 56%)}.squadField .arc3{height:16px;background:repeating-linear-gradient(120deg,#a5ffe555,#effffc 4px,transparent 7px,transparent 12px)}.squadField .arc4{border-block:2px solid #f9e5ff;height:13px}
+@keyframes impact14{0%{opacity:0;clip-path:inset(-80px 100% -80px -80px)}35%,54%{opacity:1;clip-path:inset(-90px)}100%{opacity:0}}
+@keyframes ring14{0%,30%{transform:scale(.05)}83%,100%{transform:scale(2)}}
+@media(prefers-reduced-motion:reduce){.squadField .arc14{animation-duration:.18s}.arc14::after{animation:none}}

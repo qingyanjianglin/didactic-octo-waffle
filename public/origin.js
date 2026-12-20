@@ -69,7 +69,7 @@ const characterOrigins=(()=>{
     const p=fresh('same',db),role=roles[draft.role];
     p.birth={...draft};p.weapon=spirits[draft.spirit].base;
     [p.x,p.y]=opening.spawn(factions[draft.faction].art);
-    p.coins=role.coins;Object.assign(p.traits,role.traits);ascent.seed(p,draft);frontier.seed(p,draft);if(draft.stats)birth16.seed(p,draft);
+    p.coins=role.coins;Object.assign(p.traits,role.traits);ascent.seed(p,draft);frontier.seed(p,draft);if(draft.stats){birth16.seed(p,draft);chronicle23.seed(p,draft)}
     return p;
   }
   function create(){

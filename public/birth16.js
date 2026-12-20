@@ -1,7 +1,7 @@
 'use strict';
 const birth16=(()=>{
  const lands=['village','hall','star','sky'];
- const towns=['乌桐村','星灯殿','霁北帝国','云麓书院'];
+ const towns=['天斗边村 · 乌桐','武魂殿 · 星灯分殿','星罗帝国 · 北哨','天斗帝国 · 云麓书院'];
  const hooks=['阿岚和消失的半枚铃','觉醒名册上少了一个人','风雪里迟归的巡哨队','最后一张复试帖'];
  const houses=[
   ['药农之家','药草一份 · 与阿岚相识',0,7,'娘把最后一包止血药塞进你怀里。','别光顾着往前跑。见人受伤，先按住伤口。'],
@@ -81,15 +81,15 @@ const birth16=(()=>{
  const points=d=>30-d.stats.reduce((a,v)=>a+v,0);
  function create(){
   let step=0,page=0;
-  const d={look:0,alias:0,district:0,knack:0,vow:3,faction:'village',house:0,role:'scout',talent:'grit',stats:[3,3,3,3,3],hard:false,spirit:'s30'};
+  const d={calendar:0,look:0,alias:0,district:0,knack:0,vow:3,faction:'village',house:0,role:'scout',talent:'grit',stats:[3,3,3,3,3],hard:false,spirit:'s30'};
   function render(){
    const live=bridge22.live();
    const f=lands.indexOf(d.faction),count=points(d),m=myths.byId[d.spirit];
    const heads=['故乡','家境','禀赋','武魂','启程'];
    const bg=ink17.land(d.faction);
-   const legend=step===0?towns[f]+' · '+narrative22.district(d)[0]:step===1?houses[d.house][1]:step===2?(live?'即时战 · 每项 3–10 点':'回合战 · 每项 3–10 点'):live&&step===4&&d.knack>=8?'即时战 · '+narrative22.temperament(d):(live?'即时战':'回合战')+' · '+m.name;
+   const legend=step===0?['自由行者','武魂殿方向','星罗帝国方向','天斗帝国方向'][f]+' · '+narrative22.district(d)[0]:step===1?houses[d.house][1]:step===2?(live?'即时战 · 每项 3–10 点':'回合战 · 每项 3–10 点'):live&&step===4&&d.knack>=8?'即时战 · '+narrative22.temperament(d):(live?'即时战':'回合战')+' · '+m.name;
    let panel='';
-   if(!step)panel='<div class="four16 district22">'+lands.map((k,i)=>btn('land/'+i,art(ink17.land(k)+'.webp',towns[i],hooks[i]),i===f)).join('')+'</div>'+narrative22.choose(d);
+   if(!step)panel='<div class="calendar23">'+[-4,0,4].map((n,i)=>btn('calendar/'+i,['早四年','与唐三同期','晚四年'][i],d.calendar===n)).join('')+'</div>'+'<div class="four16 district22">'+lands.map((k,i)=>btn('land/'+i,art(ink17.land(k)+'.webp',towns[i],hooks[i]),i===f)).join('')+'</div>'+narrative22.choose(d);
    if(step===1){
     const views=['land-1','field-crossing','land-6','land-2','interior-1','interior-4','land-3','land-7','field-crossing','land-0','interior-4','land-5','campus1','interior-3','land-4','land-1'];
     panel='<div class="pages22">'+btn('page/0','山村与商路',page===0)+btn('page/1','世家与隐居',page===1)+'</div><div class="homes16">'+houses.map(([n,t],i)=>i>>3===page?btn('home/'+i,art(views[i]+'.webp',n,t),d.house===i):'').join('')+'</div>';
@@ -113,6 +113,7 @@ const birth16=(()=>{
     if(k==='look'){d.look=i;d.alias=i}
     if(k==='step'){step=i;if(i===1)page=d.house>>3}
     if(k==='land')d.faction=lands[i];
+    if(k==='calendar')d.calendar=[-4,0,4][i];
     if(k==='home')d.house=i;
     if(k==='page')page=i;
     if(k==='role')d.role=roles[i];
@@ -144,10 +145,10 @@ const birth16=(()=>{
    const live=bridge22.live();
    const kit=live?action22.styles[['break','shadow','guard','ranged','heal','bind'][build22.school(m)]]:null;
    const spiritInfo=live?'<p><b>'+kit.name+' · '+kit.art+'</b>　'+['会心','汲血','反震','烬火','生息','迟霜'][build22.innate(m)]+'</p><p>'+kit.guide+'</p><p>共鸣 · '+m.ult+'</p>':'<p>'+m.skill+'　'+m.basic+'</p><p><b>'+m.ult+'</b>　'+m.result+'</p>';
-   const node=mount('<div class="wash16" style="background-image:url('+m.pic+')"></div><div class="top16">'+btn('back','‹ 返回')+'<nav>'+groups.map((n,i)=>btn('group/'+i,n,i===group)).join('')+'</nav></div><div class="spell16"><button class="soulart16" data-act="flash" aria-label="预览绝技"><img src="'+m.pic+'" alt="'+m.name+'"></button><div><h2>'+m.name+'</h2>'+spiritInfo+'</div></div><section class="catalog16"><div><label>武魂图鉴　120</label><input maxlength="12" type="search" placeholder="搜索全部武魂" aria-label="搜索全部武魂"></div><article></article></section><div class="foot16"><span>'+btn('flash','▷ 预览')+'　'+(live?'即时战 · 第 4 秒后命中共鸣':'回合战 · '+m.condition)+'</span>'+btn('confirm',pick?'觉醒 · '+m.name:'收起图鉴',true)+'</div>');
+   const node=mount('<div class="wash16" style="background-image:url('+m.pic+')"></div><div class="top16">'+btn('back','‹ 返回')+'<nav>'+groups.map((n,i)=>btn('group/'+i,n,i===group)).join('')+'</nav></div><div class="spell16"><button class="soulart16" data-act="flash" aria-label="预览绝技"><img src="'+m.pic+'" alt="'+m.name+'"></button><div><h2>'+m.name+'</h2>'+spiritInfo+'</div></div><section class="catalog16"><div><label>武魂图鉴　'+myths.all.length+'</label><input maxlength="12" type="search" placeholder="搜索全部武魂" aria-label="搜索全部武魂"></div><article></article></section><div class="foot16"><span>'+btn('flash','▷ 预览')+'　'+(live?'即时战 · 第 4 秒后命中共鸣':'回合战 · '+m.condition)+'</span>'+btn('confirm',pick?'觉醒 · '+m.name:'收起图鉴',true)+'</div>');
    const box=node.querySelector('article'),input=node.querySelector('input');input.value=query;
    function list(){
-    const items=myths.all.slice().sort((a,b)=>Number(b.index>=100)-Number(a.index>=100)).filter(m=>query?(m.name+m.ult+m.skill+m.group).includes(query):m.family===group);
+    const items=myths.all.slice().sort((a,b)=>Number(!!b.canonical)-Number(!!a.canonical)||Number(b.index>=100)-Number(a.index>=100)).filter(m=>query?(m.name+m.ult+m.skill+m.group).includes(query):m.family===group);
     box.innerHTML=items.map(a=>btn('soul/'+a.id,art(a.pic,a.name,''),m===a)).join('')||'<small>未找到，换一个字试试</small>';
     box.querySelector('.selected')?.scrollIntoView({block:'nearest'})
    }

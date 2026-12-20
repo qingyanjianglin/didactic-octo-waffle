@@ -19,7 +19,7 @@ const cache22=(()=>{
   function wait(){clearTimeout(timer);timer=setTimeout(()=>finish('连接超时。已下载的内容会保留，可重试。'),45000)}
   link.port1.onmessage=e=>{
    const d=e.data;
-   if(d.version!==22)return finish('旧版正在切换，请稍后重开。');
+   if(d.version!==23)return finish('旧版正在切换，请稍后重开。');
    if(d.error)return finish('部分资源未能下载，请检查网络和可用空间后重试。');
    if(d.done)return finish(d.have===d.total?'离线内容已备齐，含配乐。':'基础资源已就绪，未下载的场景和音乐需要联网。');
    show('下载中　'+d.have+' / '+d.total);wait();

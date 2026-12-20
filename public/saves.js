@@ -82,6 +82,7 @@ function migrateV4(old,era,archive){
 function validSave(p,e){
   if(!p||p.era!==e||!known(regionNames,p.zone)||!p.flags||!p.rep||!p.traits||!p.side||!p.practice||!p.bond)return false;
   if([p.flags,p.rep,p.traits,p.side,p.practice,p.bond].some(x=>typeof x!=='object'||Array.isArray(x)))return false;
+  if(!chronicle23.valid(p))return false;
   if(p.appearance22!==undefined&&!appearance22.valid(p.appearance22))return false;
   if(p.pack22!==undefined&&!pack22.valid(p.pack22,p))return false;
   if(p.build22!==undefined&&!build22.valid(p.build22))return false;
@@ -290,6 +291,7 @@ function writeCheckpoint(){
   persist(db);
 }
 function describe(p){
+  if(p?.chronicle23?.ascended)return '百级成神 · 第'+p.day+'日';
   if(p?.front?.trial)return '山河战阵 · 第'+p.front.trial.round+'回合';
   if(p?.years?.free)return '山河行 · '+(6+Math.floor((p.day-1+p.years.offset)/12))+' 岁 · 第'+p.day+'日';
   if(p?.inLeague&&p.league)return '魂师大赛 · '+championship.levelName(p.league)+' · 第'+(p.day-(p.league.open||p.league.start)+1)+'日'+(p.league.match?' · 比赛中':'');

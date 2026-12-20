@@ -41,7 +41,7 @@ function advance(days){
   const oldDay=state.day;
   for(let i=0;i<days;i++){
     const then=state.day++;letters18.tick();realm.tick(then);frontier.tick(then);years.tick(state.day);
-    if(state.league)championship.synchronize()
+    if(state.league)championship.synchronize();chronicle23.settle()
   }
   if(!days&&state.league)championship.synchronize();
   if(oldDay<=6&&state.day>6&&state.side.festival==='races')addLog('花市收摊。潮生港有人在寻找未送达的花。');
@@ -231,7 +231,7 @@ function refresh(){
   document.querySelector('#friends').textContent=mail?'同行 · '+mail:'同行';
   const contest=document.querySelector('#contest');
   const l=state.league;
-  contest.textContent=years.age()<12?'生涯':l?.round?'战报':'大赛';
+  contest.textContent=chronicle23.enabled()?'大陆':years.age()<12?'生涯':l?.round?'战报':'大赛';
   contest.title=championship.summary();
   document.querySelector('#clock').textContent=years.age()+'岁 · '+state.day+'日';
   document.querySelector('#chapter').textContent=characterOrigins.pending()?characterOrigins.faction().name+'开局':chapterLabel();
@@ -241,7 +241,10 @@ function refresh(){
   document.querySelector('.stage').hidden=viewingMap;
   document.querySelector('#atlasMap').hidden=!viewingMap;
   document.querySelector('#quests').replaceChildren();
-  if(state.node){
+  if(chronicle23.enabled()){
+    headerAction(chronicle23.subtitle(),()=>chronicle23.open(0),'chief');
+    if(state.node)headerAction((state.ring?'地方旧案':'家乡启蒙')+' · '+chapterTask(),()=>follow(),'localChief23');
+  }else if(state.node){
     const where=mainRegion(),prefix=state.zone===where?'主线':'去'+regionNames[where];
     headerAction(prefix+' · '+chapterTask(),()=>follow(),'chief');
   }else headerAction('结局 · '+state.flags.ending,journal,'chief');
@@ -294,6 +297,7 @@ function journal(){
 function partyMenu(){
   const names=Object.entries(friends);
   const options=names.map(([id,person])=>[invited(id)?person.name+' · '+(state.partner===id?'同行中':'信赖 '+affinity(id)):person.name+' · 去结识',()=>friendInfo(id)]);
+  if(chronicle23.enabled())options.unshift(['大陆人物与同行',()=>chronicle23.open(2)]);
   if(state.ring&&state.friends.length)options.unshift(['伙伴来信 · '+letters18.status(),letters18.open]);
   if(fieldLive22()&&state.weapon)options.unshift(['即时阵容 · 调整出战',()=>build22.open(partyMenu)]);
   options.push(['三人战阵 · 组队',frontier.team],[fieldLive22()?'暂别同行伙伴':'独自上路',()=>{state.partner=null;message=fieldLive22()?'独自赶路，已编入战阵的队友仍可出战。':'独行时每次命中额外造成 2 点伤害。';explore()}],['返回',explore]);

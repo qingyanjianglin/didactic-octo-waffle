@@ -39,7 +39,7 @@ const encounter=(()=>{
   if(Object.hasOwn(ink17.portraits,id))return 'ink-'+ink17.portraits[id]+'.webp';
   if(frontier.ids.includes(id))return 'actor-'+id+'.webp';
   if(people[id])return 'cast-'+id+'.webp';
-  return ''
+  return typeof chronicle23!=='undefined'?chronicle23.portrait(id):''
  }
  function split(who,source){
   const out=[];

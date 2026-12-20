@@ -47,6 +47,7 @@ const build22 = (() => {
   // The quick-study technique comes from the weapon's physical form. Advanced disciplines
   // can also be learnt by another weapon. Its innate reaction and ultimate stay bound.
   function school(m){
+    if(Number.isInteger(m.school))return m.school;
     const n=m.name;
     if(/(锤|棍|金拳|钺)$/.test(n))return 0;
     if(/天罚惊霆钩|雪魄|万木祖|寒渊|万冬|冰魄杖/.test(n))return 5;
@@ -60,6 +61,7 @@ const build22 = (() => {
     return 0;
   }
   const innate=m=>{
+    if(m.canonical&&m.school===4)return 4;
     if(/冰|雪|霜|寒|镜|瀚海/.test(m.name))return 5;
     if(/炎|焚|烛|火|赤|金乌|焰|阳|日/.test(m.name))return 3;
     if(/灵鹿|白鹤|金龙鲤|莲|麒麟|凰|琴/.test(m.name))return 4;
@@ -168,6 +170,10 @@ const build22 = (() => {
       reach:+reach.toFixed(3),cooldown:+cooldown.toFixed(3),command:d.command,
       difficulty:(p.years?.difficulty??p.birth?.hard)?'hard':'normal',
       talents:{strike:r[0],focus:r[1],survive:r[2]},allies};
+    if(typeof chronicle23!=='undefined'&&chronicle23.enabled(p)){
+      if(!options.solo&&!d.solo){const canon=chronicle23.allies(p);c.allies=[...canon,...c.allies].slice(0,2)}
+      chronicle23.apply(p,c);
+    }
     if(second){
       const k=school(second);
       c.second=keys[k===take?alternate(second):k];c.secondPassive=passives[innate(second)];

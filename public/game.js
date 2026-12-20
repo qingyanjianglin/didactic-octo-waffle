@@ -86,7 +86,7 @@ function title(){
   if(!loadError)options.push(['恢复存档',recoveryMenu]);
   options.push(['设置',()=>bridge22.menu(title)]);
   const subtitle=p?'上次进度 · '+describe(p):'六岁那年，觉醒石在你手里亮了。';
-  prompt('乌桐之森',loadError?'部分进度无法读取。请先找回存档，当前暂不自动保存。':subtitle,options,'','titleCard');
+  prompt('大陆神途',loadError?'部分进度无法读取。请先找回存档，当前暂不自动保存。':subtitle,options,'','titleCard');
   square18(p);
 }
 function eraPicker(){
@@ -105,7 +105,7 @@ function chooseEra(e){
 function start(e,prepared=null,born=false){
   const slot=db.slots[e];
   if(slot.auto)slot.undo=clone(slot.auto);
-  state=prepared||fresh(e,db);db.active=e;ascent.init();frontier.init();years.init();championship.attach();battle=null;pendingReward=null;
+  state=prepared||fresh(e,db);db.active=e;ascent.init();frontier.init();years.init();if(e==='same'&&born)chronicle23.init();chronicle23.settle();championship.attach();battle=null;pendingReward=null;
   message=locationStory(state.zone);viewingMap=false;explore();
   if(born){if(state.childhood)return birth16.prologue();if(typeof document.getElementById==='function'&&characterOrigins.pending())opening.approach();return}
   if(prepared)return dialog('接续 · '+chapterLabel(),message+'\n依照你的选择建立了章节起点。',[['从这里出发',explore],['前往主线',()=>follow()]]);
@@ -118,7 +118,7 @@ function start(e,prepared=null,born=false){
 function resume(e,modern=false){
   const p=db.slots[e].auto;
   if(!p)return title();
-  db.active=e;state=clone(p);ascent.init();frontier.init();years.init();championship.attach();viewingMap=false;
+  db.active=e;state=clone(p);ascent.init();frontier.init();years.init();if(e==='same')chronicle23.init();chronicle23.settle();championship.attach();viewingMap=false;
   battle=state.battle;pendingReward=state.pendingReward;
   delete state.battle;delete state.pendingReward;
   if(modern)state.boardPlay=true;
@@ -134,7 +134,7 @@ function resume(e,modern=false){
 function gameMenu(){
   writeCheckpoint();
   mode='dialog';prompt('旅程菜单',eras[state.era]+' · '+describe(state)+'\n'+(storageAvailable?'已自动保存。':saveWarn22||'无法自动保存，请先导出备份。')+'\n'+cacheMessage,[
-    ['继续探索',explore],['战技与队伍',()=>build22.open(gameMenu)],['月照雷池',()=>moonPath22.open(gameMenu)],['歇脚处',()=>explore22.home(gameMenu)],['随身行囊',()=>pack22.open(gameMenu)],['游玩设置',()=>bridge22.menu(gameMenu)],['个人档案',frontier.profile],['衣橱',()=>appearance22.open(gameMenu)],['人生志向',vocations.hub],['难度与疗伤',years.clinic],['分支留档',branchMenu],['导出 / 导入',()=>archiveMenu(gameMenu)],
+    ['继续探索',explore],...(chronicle23.enabled()?[['大陆历程',()=>chronicle23.open(0)]]:[]),['战技与队伍',()=>build22.open(gameMenu)],['月照雷池',()=>moonPath22.open(gameMenu)],['歇脚处',()=>explore22.home(gameMenu)],['随身行囊',()=>pack22.open(gameMenu)],['游玩设置',()=>bridge22.menu(gameMenu)],['个人档案',frontier.profile],['衣橱',()=>appearance22.open(gameMenu)],['人生志向',vocations.hub],['难度与疗伤',years.clinic],['分支留档',branchMenu],['导出 / 导入',()=>archiveMenu(gameMenu)],
     ['返回游戏首页',title]
   ],'','menu22');
 }
@@ -739,7 +739,7 @@ function victory(b){
 }
 $('#campus').onclick=years.school;
 $('#menu').onclick=gameMenu;
-$('#contest').onclick=()=>years.age()<12?vocations.hub():championship.enter();
+$('#contest').onclick=()=>chronicle23.enabled()?chronicle23.open(0):years.age()<12?vocations.hub():championship.enter();
 $('#sideways').onclick=()=>document.body.classList.add('sideways');
 $('#branch').onclick=branchMenu;
 $('#notes').onclick=journal;

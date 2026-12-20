@@ -62,10 +62,60 @@ const myths=(()=>{
    id,name,skill,ult,way,lore,result,cast,index,family:relics16[index-40]?.family??(index>>3),reaction:relics16[index-40]?.reaction??index,group:groups[relics16[index-40]?.family??(index>>3)],condition:ways[way][0],
    pic:'myth-'+String(index).padStart(2,'0')+'.webp'
  }));
+ // Canonical names in selectable, independent player builds. Original icons and
+ // battle animations are reused as temporary art; no existing game assets are imported.
+ const dlSpirits=[
+  ['dl-blue','蓝银草','vine','缠绕','蓝银牢笼',5],
+  ['dl-emperor','蓝银皇','s5','蓝银束缚','蓝银领域',5],
+  ['dl-hammer','昊天锤','blade','重锤','震地',0],
+  ['dl-dragon','蓝电霸王龙','s30','雷霆龙爪','龙威',0],
+  ['dl-tiger','邪眸白虎','s33','白虎烈光','白虎战阵',0],
+  ['dl-cat','幽冥灵猫','s24','幽冥突刺','幽影连击',1],
+  ['dl-rabbit','柔骨兔','s14','柔骨闪击','疾影',1],
+  ['dl-tower','七宝琉璃塔','s7','力量增幅','琉璃庇护',4],
+  ['dl-begonia','九心海棠','s4','愈合','海棠回春',4],
+  ['dl-phoenix','邪火凤凰','s3','凤凰火线','烈焰领域',3],
+  ['dl-sword','七杀剑','s32','剑气','剑阵',0],
+  ['dl-angel','六翼天使','s16','天使光刃','圣光领域',3],
+  ['dl-snake','碧磷蛇皇','s2','毒雾','碧磷封域',5],
+  ['dl-spear','破魂枪','spear','贯魂刺','破阵枪势',0],
+  ['dl-elephant','钻石猛犸','shield','钻石护甲','磐石防线',2],
+  ['dl-polar','冰凤凰','s4','冰羽','寒风锁阵',5],
+  ['dl-moon','月刃','s17','月刃回旋','交错弧刃',1],
+  ['dl-fox','妖狐','s14','魅惑','幻影封场',5],
+  ['dl-bone','骨龙','s28','骨壁','骨甲防线',2],
+  ['dl-daisy','奇茸通天菊','s0','花刃','金蕊屏障',5]
+ ];
+ const canonCast={
+  'dl-blue':['缠住目标并积蓄下一击',()=>({hit:13,block:15,next:10})],
+  'dl-emperor':['控制力增强，恢复魂力与生命',()=>({hit:18,block:22,sp:1,heal:7})],
+  'dl-hammer':['迎击重招时震地增伤',c=>({hit:c.heavy?39:24,block:c.heavy?12:0})],
+  'dl-dragon':['雷霆连击，命中追击并短暂灼烧',()=>({hit:28,next:7,dot:5})],
+  'dl-tiger':['战阵加护，低生命时爆发',c=>({hit:c.low?35:20,ward:12})],
+  'dl-cat':['针对露出破绽的目标追斩',c=>({hit:c.heavy?32:21,next:9})],
+  'dl-rabbit':['快速连击并短暂免伤',()=>({hit:22,hits:4,block:99})],
+  'dl-tower':['为己方提供增幅和补给',c=>({hit:c.alone?16:24,next:14,heal:9,sp:1})],
+  'dl-begonia':['治疗优先，低生命时额外恢复',c=>({hit:12,heal:c.low?30:20,ward:10})],
+  'dl-phoenix':['火焰持续伤害，濒危时恢复',c=>({hit:22,dot:8,heal:c.low?12:0})],
+  'dl-sword':['重击时剑气连斩',c=>({hit:c.heavy?35:25,hits:3})],
+  'dl-angel':['圣光护盾与充能',()=>({hit:25,sp:2,block:10})],
+  'dl-snake':['持续毒伤，削减本次来袭',()=>({hit:15,dot:10,block:12})],
+  'dl-spear':['穿透防线，下一击强化',()=>({hit:27,next:13})],
+  'dl-elephant':['强力防护与反震',c=>({hit:10+Math.floor(c.base*.8),block:99,ward:12})],
+  'dl-polar':['冰羽封锁，回复少量魂力',()=>({hit:19,block:99,sp:1})],
+  'dl-moon':['目标残血时提高月刃爆发',c=>({hit:c.foe*3<c.max?39:23,hits:2})],
+  'dl-fox':['幻惑令攻击落空，回补魂力',()=>({hit:18,block:99,sp:1})],
+  'dl-bone':['骨甲护盾和蓄势反攻',()=>({hit:16,ward:22,next:11})],
+  'dl-daisy':['金蕊护身与持续追伤',()=>({hit:20,ward:10,dot:5})]
+ };
+ for(const [id,name,source,skill,ult,school] of dlSpirits){
+  const original=all.find(a=>a.id===source),[result,cast]=canonCast[id];
+  all.push({...original,id,name,source,skill,ult,school,result,cast,lore:'独立角色可选择的传承武魂。能力按本游戏战斗系统平衡。',canonical:true})
+ }
  const byId=Object.fromEntries(all.map(a=>[a.id,a]));
  function bind(spirits){
   for(const entry of all){
-   const w=spirits[entry.id]|| (spirits[entry.id]={...relics16[entry.index-40].stats});
+   const w=spirits[entry.id]|| (spirits[entry.id]=entry.source?{...spirits[entry.source]}:{...relics16[entry.index-40].stats});
    entry.basic=[w.damage+'伤害',w.stop?'打断':w.reduce?'减伤'+w.reduce:'',w.heal?'回血'+w.heal:'',w.next?'追击+'+w.next:'',w.heavy?'对重击+'+w.heavy:'',w.counter?'挡重击追击+'+w.counter:''].filter(Boolean).join(' · ');
    Object.assign(w,{name:entry.name,skill:entry.skill,note:entry.skill+' · '+entry.basic});
   }

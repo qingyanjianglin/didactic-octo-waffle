@@ -32,6 +32,7 @@ const bridge22=(()=>{
   const original=mode,p=state;
   const config={field:field(),beast:-1,foeModel:9,kind:'normal',portrait:birth16.picture(),...build22.config(state,options),...options};
   bonuses(p,config);
+  if(p.chronicle23&&years.age()>=12&&config.kind==='normal'&&!options.practice)config.discipline=true;
   if(quick&&!options.fixedDifficulty)config.difficulty='easy';
   if(options.solo)config.allies=[];
   if(Number.isInteger(options.avoid))config.allies=config.allies.filter(a=>a.model!==4+options.avoid);

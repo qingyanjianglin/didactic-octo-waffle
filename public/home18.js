@@ -4,7 +4,7 @@ function square18(p){
  const card=document.querySelector('.titleCard');if(!card)return;
  const root=card.parentNode,copy=card.querySelector('.copy');
  const sigil=document.createElement('div');sigil.className='volume22';
- sigil.textContent='月 下 归 途';copy.prepend(sigil);
+ sigil.textContent='百 级 神 途';copy.prepend(sigil);
  card.classList.toggle('return22',!!p);
  const canvas=document.createElement('canvas');canvas.className='square18';canvas.setAttribute('aria-hidden','true');card.before(canvas);
  const g=canvas.getContext('2d');

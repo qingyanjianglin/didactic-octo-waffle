@@ -40,7 +40,7 @@ const ascent=(()=>{
  function reset(){state.traits=innate();writeCheckpoint();training()}
  function points(){const t=state.traits,b=innate();return Math.max(0,state.rank+b.power+b.health+b.focus-t.power-t.health-t.focus)}
  function aptitude(draft,back){
-  dialog('先天魂力','魂力影响修行速度。低起点能多带补给，三条路都可以修到 99 级。',[3,7,10].map((n,i)=>[
+  dialog('先天魂力','魂力影响修行速度。低起点能多带补给，三条路都可以修至百级。',[3,7,10].map((n,i)=>[
    ['三级 · 额外 18 银铢与药草','七级 · 额外 8 银铢','十级 · 先天满魂力'][i],()=>{draft.gift=n;back()}
   ]).concat([['返回',back]]),'',{art:draft.faction,place:'觉醒礼'})
  }
@@ -54,6 +54,7 @@ const ascent=(()=>{
  function level(){
   const x=init(),n=size();
   if(!state.weapon)return 1;
+  if(state.chronicle23?.ascended)return 100;
   if(!n)return Math.min(10,x.gift+x.steps);
   const base=n===1?Math.max(11+state.rank,state.node==='pass'||state.flags.sea&&currentChapter(state)===4?20:0):Math.max(10*n+1,21+state.rank-6);
   return Math.min(n===9?99:10*(n+1),base+x.steps)
@@ -63,7 +64,7 @@ const ascent=(()=>{
   if(!l||l.round>=4)return '';
   return championship.summary();
  }
- function name(){return level()+' 级 · '+(level()===99?'极限斗罗':titles[size()])}
+ function name(){return level()+' 级 · '+(level()===100?'神祇':level()===99?'极限斗罗':titles[size()])}
  function waitGate(back=explore){
   dialog('先完成觉醒礼','回到出生地找'+characterOrigins.faction().contact+'，完成第一件委托再出发。',[['回去找人',()=>{state.inLeague=false;travelTo('village');characterOrigins.encounter()}],['返回',back]],'',{art:state.birth.faction,place:'序章'})
  }
@@ -112,20 +113,21 @@ const ascent=(()=>{
   b.hero=Math.min(b.heroMax,b.hero+heal);return e
  }
  function cap(){return size()===9?99:10*(size()+1)}
- function cultivate(){
+ function trainDays(days=1){
   const x=init(),n=size(),lv=level();
-  if(lv>=cap())return hub();
-  const gain=Math.min(cap()-lv,(vocations.done(6,1)?2:0)+(state.birth?.stats?1+Math.floor((x.gift+state.birth.stats[3])/5):x.gift===10?4:x.gift===7?3:2)+(x.rank>=2?1:0));
-  x.steps+=gain;advance(1);addLog('闭关一日，魂力 +'+gain);
+  days=Math.max(0,Math.min(12,Math.floor(days)));
+  const gain=Math.min(Math.max(0,cap()-lv),days*((vocations.done(6,1)?2:0)+(state.birth?.stats?1+Math.floor((x.gift+state.birth.stats[3])/5):x.gift===10?4:x.gift===7?3:2)+(x.rank>=2?1:0)));
+  x.steps+=gain;advance(days);addLog('修习 '+days+' 日，魂力 +'+gain);
   if(lv+gain===99&&!x.legend){x.legend=true;state.renown+=9;addLog('登临极限斗罗 · 名望 +9')}
-  writeCheckpoint();hub()
+  writeCheckpoint();return gain
  }
+ function cultivate(days=1){trainDays(days);hub()}
  const nextGoal=()=>size()===9?'修至九十九级':size()===0?'结清序章委托，进金叶林':size()===1?'鸣风峡或大赛猎场取得第二环':'第 '+(size()+1)+' 魂环 · '+cap()+' 级可猎取';
  function hub(){
   const x=init(),n=size(),can=level()>=cap(),m=myths.current();
   if(!m)return awaken(hub);
   const actions=[];
-  if(!can)actions.push(['闭关一天 · 增长魂力',cultivate]);
+  if(!can)actions.push(['闭关一天 · 增长魂力',()=>cultivate(1)],['闭关十二天 · 推进世界时间',()=>{dialog('长修十二天','长修会推进大陆事件与来信期限。',[['确认修习',()=>cultivate(12)],['返回',hub]])}]);
   if(can&&n>=2&&n<9&&years.gate())actions.push(['修习至下一境 · 还需 '+years.gate()+' 日',years.term]);else if(can&&frontier.locked())actions.push(['突破瓶颈 · '+level()+'级',frontier.barrier]);else if(can&&n<9)actions.push([n===0?'去金叶林':n===1?'进鸣风峡':'追猎第 '+(n+1)+' 环',n===0?prepare:n===1?()=>{
     if(characterOrigins.pending())return waitGate(hub);
     if(state.node==='pass')return follow();
@@ -133,11 +135,12 @@ const ascent=(()=>{
   }:choose]);
   actions.push(['武魂进化 · '+talents.rank(),talents.hub],['学院与年岁 · '+years.age()+'岁',years.school]);
   if(x.second)actions.push(['副武魂 · 双生九环',frontier.twin]);
-  if(level()===99)actions.push(['十二重天 · 极限试炼',frontier.tower]);
-  if(level()===99)actions.push(['立下封号 · '+(x.crown||'尚未选择'),coronate]);
+  if(state.chronicle23)actions.unshift([level()===100?'查看成神终章':'大陆神路 · '+(level()>=99?'神位考验已开放':'待修至99级九环'),()=>chronicle23.open(3)]);
+  if(level()>=99)actions.push(['十二重天 · 极限试炼',frontier.tower]);
+  if(level()>=99)actions.push(['立下封号 · '+(x.crown||'尚未选择'),coronate]);
   actions.push(['魂环与魂骨 · '+n+' / 9',record],['血脉 · '+(x.second?'双生':x.mutation?'已变异':'未觉醒'),blood],
     ['宗门与江湖',realm.hub],['返回地图',explore]);
-  dialog(name(),'先天 '+x.gift+' 级　'+m.name+'\n'+(level()===99?'封号之路已走完，仍可继续游历。':nextGoal())+'\n'+(caution(1)||'闭关会推进大赛和各地事件。'),actions,'',{art:'relic'+m.index,place:x.crown||'魂师之路'})
+  dialog(name(),'先天 '+x.gift+' 级　'+m.name+'\n'+(level()===100?'已获神位，仍可继续游历。':level()===99?'极限斗罗 · 可接受神位考验。':nextGoal())+'\n'+(caution(1)||'闭关会推进大赛和各地事件。'),actions,'',{art:'relic'+m.index,place:x.crown||'魂师之路'})
  }
  function coronate(){
   const x=init();
@@ -270,5 +273,5 @@ const ascent=(()=>{
   }
   return [attack,incoming,next,text]
  }
- return {record,caution,init,innate,seed,valid,aptitude,level,name,hub,reset,points,waitGate,prepare,second,adapt,claim,size,beast,setup,special,intent,options,cast,modify,faces,schools}
+ return {trainDays,record,caution,init,innate,seed,valid,aptitude,level,name,hub,reset,points,waitGate,prepare,second,adapt,claim,size,beast,setup,special,intent,options,cast,modify,faces,schools}
 })();

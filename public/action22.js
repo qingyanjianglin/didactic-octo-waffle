@@ -81,7 +81,8 @@ const action22 = (() => {
     const max=int(c.hp,100,20,50000), count=int(c.count,1,1,3), talents={};
     for(const k of ['strike','focus','survive'])talents[k]=int(c.talents?.[k],0,0,5);
     const variant=has(variants,c.variant)?c.variant:'';
-    const veteran=difficulty!=='easy'&&(kind==='boss'||kind==='elite');
+    const disciplined=c.discipline===true&&kind!=='tutorial'&&difficulty!=='easy';
+    const veteran=difficulty!=='easy'&&(kind==='boss'||kind==='elite'||disciplined);
     const hero={x:303,y:244,hp:max,max,name:c.name||'行者',model:int(c.model,16,0,19),angle:0,fire:0,skill:0,dodge:0,dash:0,immune:0,combo:0,
       charge:0,guard:false,domain:0,shield:0,energy:num(c.energy,70,0,100),swap:0,swing:0,hurt:0,action:'idle',chain:0,windup:null,exhausted:false,block:0,mirror:0,stored:0};
     const allies=(Array.isArray(c.allies)?c.allies:[]).slice(0,2).map((val,i)=>{
@@ -98,7 +99,7 @@ const action22 = (() => {
         angle:Math.PI,state:'stalk',left:wait+i*.74,duration:wait+i*.74,attack:'',index:0,marks:0,falls:[],phase:1,hit:0,slow:0,burn:0,tickBurn:0,
         plated:!i&&variant==='shield',mirrored:false,reprisal:false,threshold:0,resist:0,chain:false,focus:0,knockX:0,knockY:0,armor:0,range:i===2?245:109,deck:[]};
     });
-    const s={kind,difficulty,style,second,variant,veteran,variantCue:variants[variant]||'',passed:false,walked:0,echo:null,passive:passives.includes(c.passive)?c.passive:'',secondPassive:passives.includes(c.secondPassive)?c.secondPassive:'',
+    const s={kind,difficulty,style,second,variant,veteran,disciplined,variantCue:variants[variant]||'',passed:false,walked:0,echo:null,passive:passives.includes(c.passive)?c.passive:'',secondPassive:passives.includes(c.secondPassive)?c.secondPassive:'',
       talents,power:num(c.power,1,.15,12),defense:num(c.defense,0,0,.6),cooldown:num(c.cooldown,1,.7,1.3),reach:num(c.reach,1,.8,1.3),
       strength:scale*strength,grace:grace+(kind==='tutorial'?.36:0),seed:int(c.seed,111,0,4294967295),age:0,elapsed:0,limit:num(c.limit,180,1,900),
       proc:typeof c.proc==='function'?c.proc:null,procAt:0,procEveryHit:c.procEveryHit===true,phase:1,end:'',hero,practice:kind==='tutorial'||difficulty==='easy',camp:{x:hero.x,y:hero.y,time:0},boss:enemies[0],enemies,allies,team:[hero,...allies],command:int(c.command,0,0,2),
@@ -185,6 +186,7 @@ const action22 = (() => {
     }
     if(b.plated&&type==='heavy')crack(s,b);
     if(b.plated&&b.armor<=0&&type!=='burn'&&Math.cos(angle(b,from)-b.angle)>-.18)raw*=.56;
+    if(s.disciplined&&s.kind==='normal'&&b.reprisal&&b.state==='warn')raw*=.34;
     const locked=b===s.boss&&s.variant==='pupil'&&!s.passed;
     const amount=Math.min(b.hp-(locked?1:0),Math.max(1,Math.round(raw)));
     if(locked&&b.hp<=amount+1){
@@ -445,15 +447,15 @@ const action22 = (() => {
   // always works. The six outer circles leave the centre covered, not a false gap.
   function counter(s,b){
     if(!s.veteran||b.id)return false;
-    const values=s.kind==='boss'?[.77,.47,.19]:[.56];
+    const values=s.kind==='boss'?[.77,.47,.19]:s.kind==='elite'?[.56]:[.70,.30];
     if(b.threshold>=values.length||b.hp/b.max>values[b.threshold])return false;
     b.threshold++;b.chain=false;b.tracked=false;b.reprisal=true;
     b.attack='fall';b.angle=angle(b,s.hero);b.mirrored=false;s.echo=null;
     b.knockX=b.knockY=0;
-    setState(b,'warn',1.28+s.grace);
+    setState(b,'warn',(s.kind==='normal'?1.5:1.28)+s.grace);
     const p=s.hero;b.falls.length=0;
     b.falls.push({x:p.x,y:p.y});
-    for(let i=0;i<6;i++)b.falls.push(offset(p,i*Math.PI/3,96));
+    for(let i=0;i<(s.kind==='normal'?3:6);i++)b.falls.push(offset(p,i*(s.kind==='normal'?Math.PI*2/3:Math.PI/3),96));
     s.variantCue='反击阵 · 闪避或招架';
     hint(s,'反击阵 · 闪出红圈或招架',1.32);event(s,'warn');
     return true;

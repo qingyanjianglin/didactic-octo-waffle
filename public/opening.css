@@ -1,0 +1,456 @@
+/* World and combat staging for the first chapter. */
+body[data-opening=yes] .explore { grid-template-columns:minmax(0,1fr); gap:0; }
+body[data-opening=yes] .explore>.mapwrap,
+body[data-opening=yes] .explore>aside { display:none; }
+
+#openingField {
+  position:relative;
+  min-width:0;
+  min-height:0;
+  width:min(100%,calc((var(--height) - 50px)*2.16));
+  justify-self:center;
+  overflow:hidden;
+  border:1px solid #617868;
+  border-radius:10px;
+  background:#203e33;
+  isolation:isolate;
+}
+#fieldCanvas { width:100%; height:100%; object-fit:fill; }
+.fieldHud {
+  pointer-events:none;
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  top:10px; left:12px;
+  padding:6px 12px;
+  background:#0f251fec;
+  box-shadow:0 3px 14px #10241c70;
+  border-left:2px solid #d7b683;
+  border-radius:2px 5px 5px 2px;
+}
+.fieldHud div { display:flex; gap:12px; align-items:center; }
+.fieldHud strong { font-family:"Songti SC",serif; color:#ffe7b8; }
+.fieldHud small { letter-spacing:0; color:#bed5bf; }
+#fieldTask { font-size:.91rem; color:#f5ead1; }
+.fieldPad {
+  display:grid;
+  grid-template-columns:repeat(3,44px);
+  grid-template-rows:repeat(2,44px);
+  gap:2px;
+  position:absolute; left:12px; bottom:12px;
+  touch-action:none;
+}
+.fieldPad button {
+  background:#102721e8;
+  color:#ffe1ab;
+  border-color:#aaae80;
+  font-size:1.3rem;
+  font-weight:700;
+  padding:0;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+.fieldPad button:active { background:#6a7959; }
+.fieldPad button:first-child { grid-column:2; }
+.fieldPad button:nth-child(2) { grid-column:1; grid-row:2; }
+.fieldPad button:nth-child(3) { grid-column:2; grid-row:2; }
+.fieldPad button:nth-child(4) { grid-column:3; grid-row:2; }
+#fieldUse { position:absolute; right:12px; bottom:12px; box-shadow:0 3px 12px #061d1b9e; white-space:nowrap; }
+#fieldUse:disabled { background:#102721; color:#d0d1bb; border-color:#829480; opacity:.88; }
+.fieldKeyboard {
+  display:none;
+  position:absolute;
+  left:12px; bottom:13px;
+  pointer-events:none;
+  color:#f8e5b9;
+  padding:4px 8px;
+  border-radius:4px;
+  background:#0d241fdb;
+  font-size:.84rem;
+}
+@media (pointer:fine) { .fieldKeyboard{display:block} .fieldPad{bottom:43px} }
+@media(orientation:portrait) { body.sideways #openingField { width:min(100%,calc((var(--width) - 52px)*2.16)); } }
+
+body[data-mode=battle] .overlay:has(.openingDuel) { padding:0; background:#10241f; }
+body[data-mode=battle] .card.openingDuel {
+  border:0;
+  border-radius:0;
+  width:100%;
+  height:100%;
+  max-height:none;
+  padding:0;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  gap:0;
+  background:#10241f;
+}
+.openingDuel #duelBoard { position:absolute; inset:0; z-index:-1; }
+.card.openingDuel .copy {
+  display:flex;
+  flex-direction:column;
+  padding:clamp(7px,2vh,18px) clamp(12px,3vw,34px) 4px;
+  overflow:hidden;
+}
+.openingDuel .copy h2 {
+  margin:0;
+  text-align:center;
+  font-size:clamp(1rem,3.6vh,1.65rem);
+  letter-spacing:.06em;
+}
+.openingDuel .stats { column-gap:clamp(22px,26vw,380px); text-shadow:0 1px 4px #10241f; }
+.openingDuel .stat { font-weight:700; font-size:.9rem; }
+.openingDuel .stat.enemy { text-align:right; }
+.openingDuel .bar { margin:1px 0 2px; height:7px; background:#0a201dbf; }
+.openingDuel .status { text-align:center; font-size:.82rem; margin:0 0 3px; }
+.duelTell {
+  text-align:center;
+  padding:3px 10px;
+  background:#172b26e8;
+  border:1px solid #829e87;
+  border-radius:8px;
+  width:max-content;
+  max-width:100%;
+  margin:auto;
+  color:#e5ead0;
+  font-size:.9rem;
+}
+.warning .duelTell { background:#51372be8; border-color:#f0ae76; color:#ffdeaa; }
+.openingDuel .copy p {
+  align-self:center;
+  margin-top:auto;
+  padding:2px 8px;
+  background:#0e211ccb;
+  border-radius:5px;
+  line-height:1.25;
+  text-align:center;
+  font-size:clamp(.8rem,2.9vh,.96rem);
+}
+body[data-mode=battle] .openingDuel .choices {
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  padding:5px 9px max(7px,env(safe-area-inset-bottom));
+  background:#0b241fe8;
+}
+body[data-mode=battle] .openingDuel .choices button {
+  align-self:stretch;
+  flex:0 1 auto;
+  padding:4px clamp(8px,2vw,19px);
+  background:#243f34;
+  border-color:#7e9981;
+  color:#ffedcb;
+  border-radius:6px;
+  font-weight:600;
+  min-height:42px;
+}
+body[data-mode=battle] .openingDuel .choices button.recommended {
+  background:#6c4c34;
+  color:#ffe6bb;
+  border-color:#ffc782;
+}
+.ringPrize {
+  aspect-ratio:1;
+  width:min(112px,18vh);
+  margin:3px 0 10px;
+  border-radius:50%;
+  background:radial-gradient(circle,transparent 40%,#dbfff4 45%,#9cead0 46%,#82d8bc 52%,transparent 66%);
+  box-shadow:0 0 20px #91e5ae50;
+  animation:ringAscend .65s ease-out both;
+}
+@keyframes ringAscend { from{transform:translateY(12px) scale(.58);opacity:.25} to{transform:translateY(0) scale(1);opacity:1} }
+@media(prefers-reduced-motion:reduce){ .ringPrize{animation:none} }
+@media(max-height:325px) and (orientation:landscape) {
+  .fieldHud { top:6px;left:7px;padding:3px 8px; }
+  .fieldPad { left:7px;bottom:7px; }
+  #fieldUse { right:7px;bottom:7px; }
+  .openingDuel .copy { padding:5px 10px 2px; }
+  .openingDuel .copy h2 { margin:0; }
+  .openingDuel .status { margin:0; }
+}
+
+.card.originCard { width:min(100%,890px); }
+.originCard .choices { gap:4px; }
+.originCard .choices button { font-size:clamp(.84rem,2.55vh,1rem); padding:5px 9px; }
+.originCard .copy { padding:5px 0; }
+.originCard .copy p { max-width:28em; }
+body[data-mode=front] .overlay:has(.originCard) { align-items:center; }
+
+#soundButton {
+  position:absolute;
+  top:max(6px,env(safe-area-inset-top));
+  right:max(9px,env(safe-area-inset-right));
+  z-index:7;
+  padding:4px 10px;
+  min-height:36px;
+  color:#ffe4ae;
+  background:#112923e8;
+  border-color:#829a83;
+  font-size:.9rem;
+}
+#soundButton[data-sound=off] { color:#c3cbc1; }
+header nav { margin-right:58px; }
+#soundSettings {
+  position:absolute;z-index:8;
+  top:max(48px,calc(env(safe-area-inset-top) + 42px));
+  right:max(9px,env(safe-area-inset-right));
+  width:min(284px,90%);
+  max-height:calc(100% - 54px);
+  overflow:auto;
+  padding:10px 13px;
+  background:#112923;
+  border:1px solid #9bad92;
+  border-radius:8px;
+  box-shadow:0 8px 25px #0b1e16b3;
+  display:grid;
+  gap:5px;
+}
+#soundSettings strong { color:#ffe3af; }
+#soundSettings label { font-size:.87rem;color:#e3ecd8; }
+#soundSettings input { display:block;width:100%;margin:0 0 4px;accent-color:#d9c693; }
+#soundSettings div { display:flex;gap:6px; }
+#soundSettings button { font-size:.85rem;min-height:36px;padding:4px 8px; }
+.openingDuel .stat.enemy { margin-right:49px; }
+.impact-hit .enemy .bar { animation:combatImpact .36s ease-out; }
+.impact-hurt .stat:not(.enemy) .bar { animation:combatHurt .44s ease-out; }
+.impact-guard .stats { animation:combatGuard .46s ease-out; }
+@keyframes combatImpact {
+  10%{ filter:brightness(1.7);box-shadow:0 0 10px var(--strike-color,#ffbd81) }
+  100%{filter:brightness(1);box-shadow:none}
+}
+@keyframes combatHurt { 15%{background:#7b463c;box-shadow:0 0 8px #f9977b} }
+@keyframes combatGuard { 16%{filter:drop-shadow(0 0 5px #84e9ce)} }
+@media(prefers-reduced-motion:reduce){
+ .impact-hit .enemy .bar,.impact-hurt .stat:not(.enemy) .bar,.impact-guard .stats{animation:none}
+}
+
+#officialMusic { text-align:left;border-color:#8d9c7a; }
+#musicRoom {
+  position:absolute;
+  inset:0;
+  z-index:12;
+  background:#091f1b;
+  padding:5px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  display:grid;
+  grid-template-rows:auto minmax(200px,1fr) auto;
+  gap:4px;
+  justify-items:center;
+  overflow:auto;
+}
+.musicRoomBar { display:flex;gap:6px;align-items:center; }
+.musicRoomBar button { min-height:36px;padding:4px 10px;font-size:.92rem; }
+.musicRoomBar button[aria-pressed=true] { background:#e6cca0;color:#192a24;border-color:#ffe8bc; }
+#musicRoomScreen {
+  background:#07110f;
+  border:1px solid #3f6357;
+  width:min(100%,800px);
+  min-width:200px;
+  max-height:100%;
+  min-height:200px;
+  display:grid;
+  place-items:center;
+}
+#musicRoomScreen p { color:#e7ddc4;padding:12px;text-align:center; }
+#musicRoomScreen iframe { border:0;width:100%;height:100%;min-width:200px;min-height:200px; }
+#musicRoomLink { color:#ffe3b3;font-size:.82rem;line-height:22px; }
+@media(orientation:portrait) {
+  body.sideways #musicRoom {
+    padding:5px max(8px,env(safe-area-inset-bottom)) 4px max(8px,env(safe-area-inset-top));
+  }
+}
+
+#soundSettings #localMusicPanel { display:grid;grid-template-columns:1fr;gap:4px;border-top:1px solid #527266;padding-top:5px; }
+#localMusicPanel input[type=file] { color:#d8e5d0;font-size:.78rem; }
+#localMusicPanel small { color:#e3d8b6;letter-spacing:0; }
+#officialTrackSelect { max-width:min(61vw,420px);min-height:38px;border-radius:6px;color:#ffe8bb;background:#1c3e32;border:1px solid #93a986;padding:4px 7px;font:inherit;font-size:.9rem; }
+#nowPlayingLabel { overflow-wrap:anywhere;color:#eddbad;letter-spacing:0; }
+#musicCreditList { display:grid;gap:4px;padding:6px 1px;border-top:1px solid #527266; }
+#musicCreditList a { color:#cce7d2;font-size:.81rem;overflow-wrap:anywhere; }
+#musicCreditList p { font-size:.81rem;color:#e9dcb5;line-height:1.45; }
+
+/* Illustrated character creation. Artwork is kept beside the actual choices. */
+.vistaArt[data-art=hall]{--vista:url(vista-hall.webp)}
+.vistaArt[data-art=star]{--vista:url(vista-star.webp)}
+.vistaArt[data-art=sky]{--vista:url(vista-sky.webp)}
+.vistaArt[data-art=village]{--vista:url(vista-village.webp)}
+.spiritArt[data-art=vine]{--spirit:url(spirit-vine.webp)}
+.spiritArt[data-art=blade]{--spirit:url(spirit-blade.webp)}
+.spiritArt[data-art=spear]{--spirit:url(spirit-spear.webp)}
+.spiritArt[data-art=bell]{--spirit:url(spirit-bell.webp)}
+.spiritArt[data-art=kite]{--spirit:url(spirit-kite.webp)}
+.spiritArt[data-art=shield]{--spirit:url(spirit-shield.webp)}
+.vistaArt{background:#294437 var(--vista, url(mist.webp)) center/cover no-repeat}
+.spiritArt{background:#102521 var(--spirit) center/contain no-repeat}
+
+body[data-mode=front] .overlay:has(.originCard){
+  background:radial-gradient(ellipse at 26% 17%,#2c4a3c,#101f1c 81%);
+  padding:clamp(5px,1.5vh,14px) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+.card.originCard{
+  width:min(100%,1180px);
+  height:100%;
+  max-height:100%;
+  border-color:#587362;
+  background:#12251ff8;
+  padding:clamp(7px,1.7vh,17px);
+  gap:10px;
+}
+.card.originCard:is([data-creation=faction],[data-creation=spirit]){
+  align-content:stretch;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  padding-top:10px;
+}
+.card.originCard:is([data-creation=faction],[data-creation=spirit]) .copy{
+  display:flex;align-items:baseline;padding:0 52px 0 2px;gap:clamp(6px,1vw,13px);
+  overflow:visible;
+}
+.card.originCard .copy h2{font-size:clamp(1.05rem,3.7vh,1.6rem);margin:0;color:#ffdfa5}
+.originCard:is([data-creation=faction],[data-creation=spirit]) .copy h2{flex:none}
+.card.originCard .copy p{font-size:clamp(.78rem,2.7vh,.95rem);color:#d8e5cd}
+.originCard:is([data-creation=faction],[data-creation=spirit]) .choices{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr)) auto;
+  gap:6px;padding:0;
+  overflow:visible;
+}
+.originCard[data-creation=spirit] .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.originCard button.illustratedPick{
+  min-width:0;min-height:0;
+  align-self:stretch;position:relative;isolation:isolate;display:flex;
+  align-items:end;text-align:left;overflow:hidden;padding:0;
+  border:1px solid #8b9a79;border-radius:6px;
+  background:#152b25;color:#f9ead1;
+}
+.originCard button.illustratedPick:hover,.originCard button.illustratedPick:focus-visible{border-color:#f3ce8f}
+.originCard[data-creation=faction] .illustratedPick .vistaArt{
+  position:absolute;inset:0;pointer-events:none;z-index:-1;
+}
+.originCard[data-creation=faction] .pickCaption{
+  background:linear-gradient(0deg,#081b17fa 4%,#122721e8 52%,#0a1e1566);
+  padding:6px 9px 5px;
+  width:100%;
+}
+.pickCaption{display:grid;gap:1px}
+.pickName{color:#ffe5b8;font-size:clamp(.89rem,3.6vh,1.3rem);line-height:1.14;font-family:"Songti SC",serif}
+.pickDetail{color:#eee9d3;font-size:clamp(.67rem,2.6vh,.86rem);line-height:1.2;letter-spacing:0}
+.originCard[data-creation=spirit] .illustratedPick{
+  display:grid;grid-template-columns:minmax(43px,38%) minmax(0,1fr);align-items:center;
+}
+.originCard[data-creation=spirit] .spiritArt{height:100%;min-height:54px;border-right:1px solid #39564a}
+.originCard[data-creation=spirit] .pickCaption{padding:3px 4px 3px 7px;gap:4px}
+.originCard .choices .creationBack{
+  grid-column:1/-1;justify-self:start;min-height:33px;padding:3px 16px;color:#e6dfbc;background:#1d352c;
+}
+.card.originCard:not([data-creation=faction],[data-creation=spirit]) .copy{
+  display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:5px;
+}
+.creationVista,.storyVista{
+  min-height:0;width:100%;height:100%;margin:0;
+  position:relative;overflow:hidden;border:1px solid #71866c;border-radius:6px;
+}
+.vistaCaption{
+  font-size:clamp(.69rem,2.5vh,.85rem);
+  color:#ffdeb2;position:absolute;bottom:0;left:0;right:0;
+  padding:4px 8px;background:linear-gradient(90deg,#132721de,#13272180);
+}
+.confirmSpirit{
+  position:absolute;right:8px;top:8px;
+  width:min(32%,98px);aspect-ratio:1;border:1px solid #a99568;border-radius:6px;
+}
+.card.storyVisual{
+  height:min(100%,560px);width:min(100%,1090px);
+  grid-template-columns:minmax(0,1.7fr) minmax(190px,.85fr);
+  padding:clamp(7px,1.7vh,14px);
+}
+body[data-mode=dialog] .overlay:has(.storyVisual){background:#10231dea;align-items:center}
+.card.storyVisual .copy{
+  display:grid;grid-template-rows:minmax(82px,1fr) auto minmax(1.2em,auto);
+  grid-auto-flow:row;min-height:0;gap:6px;
+}
+.card.storyVisual .copy h2{font-size:clamp(1rem,3.4vh,1.52rem);margin:0;color:#ffdb9d}
+.card.storyVisual .copy .extra{display:none}
+.card.storyVisual .copy p{font-size:clamp(.82rem,2.65vh,1.01rem);line-height:1.34;color:#edecd9;max-height:31vh;overflow:auto}
+.card.storyVisual .choices{align-self:center}
+.regionalArt {background:#294437 var(--region-visual,url(valley.webp)) center/cover no-repeat}
+.regionalArt[data-art=village]{--region-visual:url(vista-village.webp)}
+.regionalArt[data-art=forest]{--region-visual:url(mist.webp)}
+.regionalArt[data-art=notting]{--region-visual:url(notting.webp)}
+.regionalArt[data-art=crossing]{--region-visual:url(valley.webp);background-position:87% 88%;background-size:155% auto}
+.regionalArt[data-art=gorge]{--region-visual:url(gorge.webp)}
+.regionalArt[data-art=cupCity]{--region-visual:url(arena.webp)}
+@media(max-width:710px) and (orientation:landscape),(max-height:325px) and (orientation:landscape){
+ .card.originCard,.card.storyVisual{gap:6px;padding:6px}
+ .card.originCard:is([data-creation=faction],[data-creation=spirit]) .copy{gap:5px;padding-right:47px}
+ .card.originCard .copy p{line-height:1.22}
+ .originCard[data-creation=spirit] .illustratedPick{grid-template-columns:minmax(38px,35%) minmax(0,1fr)}
+ .originCard[data-creation=spirit] .spiritArt{min-height:40px}
+ .originCard[data-creation=spirit] .pickCaption{gap:2px;padding-left:4px}
+ .card.storyVisual .choices button{font-size:.85rem;padding:5px;min-height:38px}
+}
+.castPortrait {
+  position:absolute;right:7px;bottom:22px;
+  width:clamp(64px,15vw,150px);max-height:calc(100% - 26px);aspect-ratio:1;
+  background:#162b24 var(--portrait) center 32%/cover no-repeat;
+  border:1px solid #d8b87a;border-radius:50% 50% 8px 8px;
+  box-shadow:0 3px 16px #061710ae;
+}
+.castPortrait[data-art=hall]{--portrait:url(cast-hall.webp)}
+.castPortrait[data-art=star]{--portrait:url(cast-star.webp)}
+.castPortrait[data-art=sky]{--portrait:url(cast-sky.webp)}
+.castPortrait[data-art=village]{--portrait:url(cast-village.webp)}
+.spiritArt[data-art=s0]{--spirit:url(spirit-s0.webp)}
+.spiritArt[data-art=s1]{--spirit:url(spirit-s1.webp)}
+.spiritArt[data-art=s2]{--spirit:url(spirit-s2.webp)}
+.spiritArt[data-art=s3]{--spirit:url(spirit-s3.webp)}
+.spiritArt[data-art=s4]{--spirit:url(spirit-s4.webp)}
+.spiritArt[data-art=s5]{--spirit:url(spirit-s5.webp)}
+.spiritArt[data-art=s6]{--spirit:url(spirit-s6.webp)}
+.spiritArt[data-art=s7]{--spirit:url(spirit-s7.webp)}
+.spiritArt[data-art=s8]{--spirit:url(spirit-s8.webp)}
+.spiritArt[data-art=s9]{--spirit:url(spirit-s9.webp)}
+.spiritArt[data-art=s10]{--spirit:url(spirit-s10.webp)}
+.spiritArt[data-art=s11]{--spirit:url(spirit-s11.webp)}
+.spiritArt[data-art=s12]{--spirit:url(spirit-s12.webp)}
+.spiritArt[data-art=s13]{--spirit:url(spirit-s13.webp)}
+.spiritArt[data-art=s14]{--spirit:url(spirit-s14.webp)}
+.spiritArt[data-art=s15]{--spirit:url(spirit-s15.webp)}
+.spiritArt[data-art=s16]{--spirit:url(spirit-s16.webp)}
+.spiritArt[data-art=s17]{--spirit:url(spirit-s17.webp)}
+.spiritArt[data-art=s18]{--spirit:url(spirit-s18.webp)}
+.spiritArt[data-art=s19]{--spirit:url(spirit-s19.webp)}
+.spiritArt[data-art=s20]{--spirit:url(spirit-s20.webp)}
+.spiritArt[data-art=s21]{--spirit:url(spirit-s21.webp)}
+.spiritArt[data-art=s22]{--spirit:url(spirit-s22.webp)}
+.spiritArt[data-art=s23]{--spirit:url(spirit-s23.webp)}
+.spiritArt[data-art=s24]{--spirit:url(spirit-s24.webp)}
+.spiritArt[data-art=s25]{--spirit:url(spirit-s25.webp)}
+.spiritArt[data-art=s26]{--spirit:url(spirit-s26.webp)}
+.spiritArt[data-art=s27]{--spirit:url(spirit-s27.webp)}
+.spiritArt[data-art=s28]{--spirit:url(spirit-s28.webp)}
+.spiritArt[data-art=s29]{--spirit:url(spirit-s29.webp)}
+.spiritArt[data-art=s30]{--spirit:url(spirit-s30.webp)}
+.spiritArt[data-art=s31]{--spirit:url(spirit-s31.webp)}
+.vistaArt[data-art=campus0]{background-image:url(campus0.webp)}
+.vistaArt[data-art=campus1]{background-image:url(campus1.webp)}
+.vistaArt[data-art=campus2]{background-image:url(campus2.webp)}
+.vistaArt[data-art=campus3]{background-image:url(campus3.webp)}
+.vistaArt[data-art=campus4]{background-image:url(campus4.webp)}
+.vistaArt[data-art=campus5]{background-image:url(campus5.webp)}
+.vistaArt[data-art=campus6]{background-image:url(campus6.webp)}
+.vistaArt[data-art=campus7]{background-image:url(campus7.webp)}
+
+.originCard .deckNav{grid-column:1/-1;grid-row:3;display:flex;gap:8px;align-items:center}
+.originCard .deckNav button{min-height:34px;width:auto;padding:4px 17px;text-align:center}
+.deckNav button:nth-child(2){margin-left:6px}
+.deckNav button:last-child{background:#305f55;color:#ffe9bd}
+header nav button{padding-inline:7px}
+@media(max-width:740px){header nav button{padding-inline:3px;font-size:13px}header .nameplate small{display:none}}

@@ -1,0 +1,50 @@
+name: Deploy verified Wutong V22 to GitHub Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/wutong-v22-pages.yml]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the verified V22 archive
+        uses: actions/checkout@v6
+        with:
+          ref: 150447de5c9b31a461eb017aae3e05a1974e6686
+          persist-credentials: false
+      - name: Verify all original release files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          root = Path("public")
+          files = sorted(p for p in root.rglob("*") if p.is_file())
+          digest = sha256()
+          for p in files:
+              digest.update(p.relative_to(root).as_posix().encode() + bytes([0]) + sha256(p.read_bytes()).digest())
+          assert len(files) == 349 and digest.hexdigest() == "d66c305431a989864b1fb41737a6c0d94427a2e58ef73cacd3fa35ea5716c762", "V22 archive does not match the tested release"
+          print("Verified all 349 V22 game files")
+          PY
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+          name: github-pages-attempt-${{ github.run_attempt }}
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-attempt-${{ github.run_attempt }}

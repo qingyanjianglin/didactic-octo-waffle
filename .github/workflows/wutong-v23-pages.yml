@@ -1,4 +1,4 @@
-name: Deploy verified Wutong V23 to GitHub Pages
+name: Deploy verified Wutong V31 to GitHub Pages
 on:
   workflow_dispatch:
   push:
@@ -19,25 +19,20 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the verified V23 archive
+      - name: Check out the verified V31 archive
         uses: actions/checkout@v6
         with:
-          ref: d7d49b667485f46367a3fd51038a68057665cbdd
+          ref: 2190b135bff576f2b23a1d6370e26aa449dfcd18
           persist-credentials: false
       - name: Verify all original release files
         shell: bash
         run: |
-          python3 - <<'PY'
-          from hashlib import sha256
-          from pathlib import Path
-          root = Path("public")
-          files = sorted(p for p in root.rglob("*") if p.is_file())
-          digest = sha256()
-          for p in files:
-              digest.update(p.relative_to(root).as_posix().encode() + bytes([0]) + sha256(p.read_bytes()).digest())
-          assert len(files) == 361 and digest.hexdigest() == "eb245ff727f02784e326c91b72a2a935267514e373edea00bad78c8a4d835359", "V23 archive does not match the tested release"
-          print("Verified all 361 V23 game files")
-          PY
+          cat parts/part-* > site.zip
+          echo "80356568e4d436a339c299f2e254076ed70ca13c0da8e1dd2797f7f3c5de5d03  site.zip" | sha256sum -c -
+          unzip -q site.zip
+          grep -q 'V31</title>' public/index.html
+          cmp public/index.html public/v31.html
+          for script in public/*.js; do node --check "$script"; done
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:

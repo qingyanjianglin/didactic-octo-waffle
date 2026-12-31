@@ -1,0 +1,43 @@
+--- a/Game/play27.js
++++ b/Game/play27.js
+@@ -6620,7 +6620,8 @@
+  // Keep all edits on the draft until the player confirms the new journey.
+  function create45(d,finish){
+   const gifts=narrative22.gifts;
+-  let age=6,page=2;
++  let age=6,page=2,picked=false;
++  d.stats.fill(3);
+   const left=()=>30-d.stats.reduce((s,n)=>s+n,0);
+   const hints=['攻击倍率 +1.2%','生命 +3 · 减伤 +0.5%','攻击范围 +1.2%','冷却 −1.2%','初始能量 +3'];
+   function allocation(){
+@@ -6643,17 +6644,18 @@
+     '<div class="spirit45">'+btn('book',
+      '<span class="school45">本命武魂　·　'+school+'</span><span class="etch45">'+wood30.svg(m)+'</span>'+
+      '<strong>'+m.name+'</strong><span>本命技 · '+m.skill+'</span>'+
+-     '<b class="pick45">选择武魂　›</b>')+'</div>'+
++     '<b class="pick45">'+(picked?'已确认 · 更换武魂':'尚未确认 · 选择武魂')+'　›</b>')+'</div>'+
+     '<div class="traits45"><div class="age45" role="group" aria-label="开局年龄"><b>年龄</b>'+ages+'</div>'+
+     '<div class="tabs45"><b>'+(page===2?'剩余 '+left()+' / 30':'词条 · 选一项')+'</b>'+btn('tab/2','属性分配',page===2)+btn('tab/0','机遇词条',page===0)+btn('tab/1','实战词条',page===1)+'</div>'+
+     (page===2?allocation():'<div class="gifts45" role="group" aria-label="开局词条，任选一项">'+choices+'</div>')+'</div>'+
+     '<div class="foot45"><div aria-live="polite"><b>'+m.name+'　·　'+age+' 岁　·　'+gifts[d.knack][0]+'</b>'+
+-    '<small>'+(page===2?'每项 3 至 10 点 · 每加 1 点的效果如上，可先减后加':db.slots.same.auto?'原自动存档移入撤销位，手动存档保留':'每 12 个冒险日长一岁，满 12 岁可报考高级学院')+'</small></div>'+
+-    btn('start',left()?'还剩 '+left()+' 点':'确认开始')+'</div>');
++    '<small>'+gifts[d.knack][1]+' · '+(page===2?'每项 3 至 10 点，可用均分或自由加点':'每 12 个冒险日长一岁')+'</small></div>'+
++    btn('start',!picked?'确认武魂':left()?'还剩 '+left()+' 点':'确认开始')+'</div>');
+    node.classList.add('create45');
+    actions(node,(k,v)=>{
+     if(k==='back')return title();
+     if(k==='start'){
++     if(!picked)return book(d.spirit,id=>{d.spirit=id;picked=true;draw()},draw);
+      if(left()){page=2;return draw()}
+      d.gift=d.stats[4];return finish(d,age)
+     }
+@@ -6662,7 +6664,7 @@
+     if(k==='even')d.stats.fill(6);
+     if(k==='clear')d.stats.fill(3);
+     if(k==='name')return rename(d,draw,node);
+-    if(k==='book')return book(d.spirit,id=>{d.spirit=id;draw()},draw);
++    if(k==='book')return book(d.spirit,id=>{d.spirit=id;picked=true;draw()},draw);
+     if(k==='age')age=+v;
+     if(k==='tab')page=+v;
+     if(k==='gift')d.knack=+v;

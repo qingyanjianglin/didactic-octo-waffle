@@ -840,8 +840,8 @@ assets['river49.css']=r'''.world32 .field32{filter:saturate(.79) brightness(.935
 .world32:has(.cover32,.atlas46,.answers32:not([hidden])) .hint49{display:none}
 @media(hover:hover) and (pointer:fine) and (min-width:960px) {
   .world32 .pad32{opacity:0;pointer-events:none}
-  .world32:not(.match49):not(.dialogue49) .bottom48:not([hidden])::before{
-    content:"W A S D  走动　·　E  交互";position:fixed;bottom:3.4%;left:2%;color:#fff3ce;pointer-events:none;
+  .world32:not(.match49):not(.dialogue49):has(.bottom48:not([hidden]))::before{
+    content:"W A S D  走动　·　E  交互";position:absolute;z-index:1;bottom:3.4%;left:2%;color:#fff3ce;pointer-events:none;
     font:500 clamp(12px,1.15vw,17px) system-ui;letter-spacing:.05em;padding:.5em .9em;
     background:linear-gradient(90deg,#11231ee0,#19282491);border-left:2px solid #d4ae6a;text-shadow:0 1px #000
   }
@@ -1378,7 +1378,7 @@ edit('100*y/1012','100*y/chartH49')
 edit('paper.clientWidth*1012','paper.clientWidth*chartH49')
 edit(',2380,1012);',',3030,1220);',2)
 edit("[272,872],[1483,872]","[272,872],[2890,872]],[[2416,492],[2416,872]],[[2890,492],[2890,872]")
-edit("['柳岸钓位','bank46',626,878,[615,725]]","""['柳岸钓位','bank46',626,878,[615,725]],['横木','crate49',2210,880,[2110,858]],['风汊钓位','rapid49',2510,880,[2510,752]],['芦苇滩','reeds49',2880,880,[2870,1000]]""")
+edit("['柳岸钓位','bank46',626,878,[615,725]]","""['柳岸钓位','bank46',626,878,[615,725]],['横木','crate49',2210,880,[2110,858]],['风汊钓位','rapid49',2510,880,[2510,752]],['芦苇滩','reeds49',2880,880,[2870,942]]""")
 edit("id==='dock'||id==='bank46'||id==='square48'","['dock','bank46','square48','crate49','rapid49','reeds49'].includes(id)")
 s=s[:s.index('  function fish46(){')]+assets['fish49.js']+s[s.index('  function pets46('):]
 edit('if(key49(e))return;',"""if(key49(e))return;

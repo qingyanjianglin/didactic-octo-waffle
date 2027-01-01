@@ -29,7 +29,7 @@ async function qa(browser,v){
   await page.goto(base)
   console.log('TITLE',await page.title())
   if(v===0)await snap('title')
-  await create(page,v,snap)
+  await create(page,v===2?0:v,v===2?async()=>{}:snap)
   await wait(450)
   console.log('OPEN',v,await info())
   if(!v){
@@ -68,10 +68,37 @@ async function qa(browser,v){
    await page.locator('.world32 .place32').first().click();await snap('map')
    await key('Escape')
   }
+  if(v===2){
+   async function toward(k,test){
+    await page.keyboard.down(k)
+    try{await want(test,10000)}finally{await page.keyboard.up(k)}
+    await wait(260)
+   }
+   await toward('d',()=>probe.hero.x>2402)
+   await toward('s',()=>probe.hero.y>856)
+   await toward('a',()=>probe.hero.x<2235)
+   console.log('BANK WALK',await info())
+   await key('e');await answer('绕岸到下游捡')
+   await toward('d',()=>probe.hero.x>2855)
+   await snap('reeds');await key('e')
+   await answer('弯腰捡起')
+   assert.equal(await evalPage(()=>probe.m.lift49),3)
+   await key('Escape')
+   await key('g');await page.locator('.atlas46').waitFor();await key('Escape')
+   await key('c');await page.locator('.profile46').waitFor();await key('Escape')
+   await key('b');await want(()=>probe.status.viewing);await key('Escape')
+   await page.reload()
+   await page.locator('.titleCard .choices button').filter({hasText:'继续上次进度'}).first().click()
+   await want(()=>window.probe?.m.lift49===3)
+   assert.equal(await evalPage(()=>probe.m.reed49),2)
+   console.log('RIVER WALK & SAVE OK',await info())
+   return
+  }
   await nearby(0,2210,871);await key('e')
   await advance();await snap('basket-'+v)
   await answer(v?'搬开横木':'蓝银草')
   assert.equal(await evalPage(()=>probe.m.lift49),v?2:1)
+  await wait(205);await snap('lift-'+v);await wait(550)
   await key('Escape')
   await nearby(0,1830,543);await key('e')
   await answer('归还药篓')
@@ -126,6 +153,8 @@ async function qa(browser,v){
     assert(await evalPage(()=>probe.m.source49===7));await key('Escape')
     await nearby(0,1837,549);await key('e');await wait(180);await snap('heard')
     console.log('HEARD',await page.locator('.answers32').textContent())
+    await answer('掌柜的事');await advance();await snap('village-gossip')
+    await key('Escape')
    }
   }
   assert(await evalPage(()=>!!localStorage.getItem('wutong-world-bell25-v49')))
@@ -138,6 +167,6 @@ async function qa(browser,v){
 }
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox','--disable-dev-shm-usage']})
- try{await Promise.all([qa(browser,0),qa(browser,1)])}finally{await browser.close()}
+ try{await Promise.all([qa(browser,0),qa(browser,1)]);await qa(browser,2)}finally{await browser.close()}
  assert.equal(errors.length,0,errors.slice(0,4).join('\n'));console.log('V49 PASS')
 })().catch(e=>{console.error(e);process.exitCode=1})

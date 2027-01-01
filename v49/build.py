@@ -61,7 +61,7 @@ assets['sheet49.js']=r''' if(typeof document!=='undefined'&&document.addEventLis
    const first=page===4?16:page===5?24:page*8;
    return '<div class="gates49" role="group" aria-label="所有词条中任选一项">'+gifts.slice(first,first+8).map(([label,hint],i)=>{
     const k=i+first;
-    return btn('gift/'+k,'<b>'+label+'</b>'+(page===5?'<em class="'+(ready49(k)?'ok49':'')+'">'+(ready49(k)?'生效':'未达')+'</em>':'')+'<small>'+hint+'</small>',choice47&&d.knack===k)
+    return btn('gift/'+k,'<b>'+label+'</b>'+(page===5?'<em class="'+(ready49(k)?'ok49':'')+'">'+(ready49(k)?(choice47&&d.knack===k?'已生效':'可选'):'未达')+'</em>':'')+'<small>'+hint+'</small>',choice47&&d.knack===k)
    }).join('')+'</div>'
   }
   function draw(focus,offset=0){
@@ -100,7 +100,7 @@ assets['sheet49.js']=r''' if(typeof document!=='undefined'&&document.addEventLis
     const b=e.target.closest('button[data-act]');
     if(!b||b.disabled||b.contains(e.relatedTarget)||e.pointerType!=='mouse')return;
     const [k,v]=b.dataset.act.split('/');
-    if(!['plus','minus','path','gift','origin','even','clear'].includes(k))return;
+    if(!['plus','minus','path','gift','origin','even','clear'].includes(k)||b.classList.contains('selected'))return;
     const save={...d,stats:d.stats.slice()},chosen=choice47;
     try{
      if(k==='path')d.stats=profiles[v].slice();
@@ -657,17 +657,18 @@ assets['duel49.js']=r'''  // Practice takes place in the active map and uses the
       if(style==='shadow')dmg+=d.combo*7;
       if(style==='ranged'&&range>155)dmg+=20;
       if(style==='break'&&d.aim)dmg+=18;
+      if(d.soul.index===157&&d.heavy49>0)dmg*=1.5;
       d.combo=0
     }else{
-      reach=(follow?158:Math.min(kit.range,style==='ranged'?340:119))*b.reach;
+      reach=(follow?158:kit.range*(action22.patterns[d.soul.index]?.reach||1))*b.reach;
       d.combo=d.link?d.combo%3+1:1;d.link=.85;
       dmg=(follow?26:9+d.combo*3)+(follow&&gift==='临阵听风'?30:0);
       d.counter=0
     }
     if(range>reach||!withinReach471(a)){d.miss++;d.combo=0;return tip49(d,'距离太远')}
-    if(skill&&['bind','break'].includes(style)){d.stun=style==='bind'?1.7:.77;d.aim=0;d.wait=.2}
+    if(skill&&['bind','break'].includes(style)){d.stun=style==='bind'?1.7:1.45;d.aim=0;d.wait=.2}
     if(skill&&d.soul.index===156&&!d.grew){d.hp=Math.min(b.hp,d.hp+6);d.grew=true}
-    if(!skill){recover48(0,0,0,7);if(!follow&&d.aim)dmg*=.35}
+    if(!skill){if(d.combo===3)d.heavy49=3;recover48(0,0,0,7);if(!follow&&d.aim)dmg*=.35}
     d.damage=Math.round(dmg*b.power);d.foe-=d.damage;d.hit=.19;d.hits++;
     gameSound.effect('hit');tip49(d,(skill?d.soul.skill:follow?'追击':d.aim?'架住':'连击 ×'+d.combo)+'　−'+d.damage);
     if(d.foe<=0)finish49('胜')
@@ -680,7 +681,7 @@ assets['duel49.js']=r'''  // Practice takes place in the active map and uses the
     if(rest49)return breathe49(rest49,dt);
     const d=duel49;if(!d)return;
     const {a,b,ui,kit}=d;
-    for(const k of ['wait','stun','lock','hit','hurt','guard','dodge','shield','counter','slash','cut','skill','fx','link','show','evade'])
+    for(const k of ['heavy49','wait','stun','lock','hit','hurt','guard','dodge','shield','counter','slash','cut','skill','fx','link','show','evade'])
       d[k]=Math.max(0,(d[k]||0)-dt);
     d.time+=dt;
     if(!d.link)d.combo=0;
@@ -834,8 +835,23 @@ assets['river49.css']=r'''.world32 .field32{filter:saturate(.79) brightness(.935
  .world32 .hand32.ready32:after{content:'  E';color:#ffe395;font-size:.84em}
 }
 @media(max-height:470px){.world32 .angling49 .river49{max-height:59vh}.world32 .angling49 .lifeHead36{min-height:26px}}
+#overlay .atlas49 article button.selected:is(:hover,:focus,:active){background:#fff1d1;color:#7e2f19}
+#overlay .creator49 .etch49 em{width:auto;height:auto;display:block;min-height:0;min-width:0;line-height:1.12;white-space:nowrap;writing-mode:horizontal-tb;letter-spacing:.06em;padding:.25em;bottom:2%}
+.world32:has(.cover32,.atlas46,.answers32:not([hidden])) .hint49{display:none}
+@media(hover:hover) and (pointer:fine) and (min-width:960px) {
+  .world32 .pad32{opacity:0;pointer-events:none}
+  .world32:not(.match49):not(.dialogue49) .bottom48:not([hidden])::before{
+    content:"W A S D  走动　·　E  交互";position:fixed;bottom:3.4%;left:2%;color:#fff3ce;pointer-events:none;
+    font:500 clamp(12px,1.15vw,17px) system-ui;letter-spacing:.05em;padding:.5em .9em;
+    background:linear-gradient(90deg,#11231ee0,#19282491);border-left:2px solid #d4ae6a;text-shadow:0 1px #000
+  }
+  .world32 .combat48 span::after,.world32 .sit48 span::after{opacity:.8;color:#fff5c7;font:500 .78em system-ui;padding-left:.4em}
+  .world32 .combat48 span::after{content:'F'}
+  .world32 .sit48 span::after{content:'长按 M'}
+}
 '''
-assets['bank49.js']=r'''  function flow49(t,fill){
+assets['bank49.js']=r'''  let retrieve49=null;
+  function flow49(t,fill){
    const u=small?0:t;
    for(let j=0;j<460;j++){
      const y=961+j*59%259,rate=(y<1000?32:48)+(j%9)*3;
@@ -846,8 +862,25 @@ assets['bank49.js']=r'''  function flow49(t,fill){
      fill(x,y+wave*2,w,2,j%3?'#b5ffe450':'#133c4e4d');
      if(j%4===0)fill(x+6,y+4,w*.58,2,'#ebf6bc8b')
    }
-   if(m.reed49>=2)return;
-   const x=(m.reed49===1?2882:2210)+Math.sin(t*1.6)*6,y=972+Math.sin(t*2.9)*3;
+   const lift=retrieve49,amount=lift?Math.min(1,(performance.now()-lift.start)/1070):0;
+   if(lift&&amount>=1)retrieve49=null;
+   if(m.reed49>=2&&!lift)return;
+   const from=m.reed49===1||lift?.k===3?2882:2210,pull=Math.max(0,(amount-.29)/.71);
+   const x=(from+Math.sin(t*1.6)*6)*(1-pull)+(hero.x+27)*pull;
+   const y=(972+Math.sin(t*2.9)*3)*(1-pull)+(hero.y-24)*pull-27*Math.sin(pull*Math.PI);
+   if(lift?.k===1){
+    for(let i=0;i<3;i++){
+     const dx=hero.x+20,dy=hero.y-44,sign=i===0?-1:1;
+     c.beginPath();c.moveTo(dx,dy);c.strokeStyle=['#56e9cf','#246f83','#5ec7b0'][i];c.lineWidth=4-i;
+     const n=Math.min(40,Math.round(amount*138));
+     for(let j=0;j<=n;j++){
+       let t=j/40,u=dx+(x-dx)*t+Math.sin(t*10+amount*5)*sign*16*Math.sin(t*Math.PI),v=dy+(y-18-dy)*t;
+       c.lineTo(u,v);
+       if(i!==1&&!(j%6))fill(u-4,v,9,4,'#6fe1c9')
+     }
+     c.stroke()
+    }
+   }
    for(let i=0;i<3;i++){
     const r=(t*.62+i/3)%1;c.lineWidth=2;c.strokeStyle='rgba(190,255,210,'+(1-r)+')';c.beginPath();c.ellipse(x+26*r,y,22+38*r,7+r*8,0,0,7);c.stroke()
    }
@@ -856,16 +889,18 @@ assets['bank49.js']=r'''  function flow49(t,fill){
    for(let i=-3;i<=3;i++)fill(x+i*4,y-21,2,19,'#65361c66');
    for(let i=-2;i<=2;i++){fill(x+6*i,y-34+Math.abs(i)*3,6,10,'#1b5036');fill(x+i*7,y-35+Math.abs(i)*3,5,6,'#98bf4b')}
    fill(x-20,y-25,40,4,'#efc06a');fill(x+8,y-29,9,20,'#aa3b25');fill(x+10,y-27,3,14,'#ff855d');
-   if(m.reed49!==1){
+   if(m.reed49!==1&&lift?.k!==3){
+    c.save();
+    if(lift?.k===2){const a=Math.min(1,amount*2.7);c.translate(2156-43*a,898-24*a);c.rotate(-a*.92);c.translate(-2156,-898)}
     fill(2155,897,103,14,'#533326');fill(2158,897,98,8,'#b1773e');fill(2161,898,92,2,'#dfb567');
-    for(let i=0;i<3;i++)fill(2162+i*38,895,5,17,'#7d4b31')
+    for(let i=0;i<3;i++)fill(2162+i*38,895,5,17,'#7d4b31');c.restore()
    }
   }
   function reeds49(a){
     if(m.reed49>=2)return soloLine(m.reed49===2?'药篓捡回来了，去广场交给桑大夫。':'河边只剩空荡荡的柳枝。',m.reed49===2?[['标出桑大夫',()=>pin48('doctor48')],bye]:[bye]);
     function take(k){
       if(m.reed49>=2)return;
-      m.reed49=2;m.lift49=k;gameSound.effect('find');
+      if(!small)retrieve49={start:performance.now(),k};m.reed49=2;m.lift49=k;gameSound.effect('find');
       log33('河里来的药篓 · 送回村口广场的桑大夫手上。');
       soloLine(['','蓝银草顺水缠牢篓把，一点点将它牵回了岸边。','把横木抬上滩头，伸手捞住了篓子。','顺着河堤绕到芦苇滩，药篓果然搁浅了。'][k],[['送回桑大夫那里',()=>pin48('doctor48')],['先收好',done]])
     }
@@ -891,11 +926,13 @@ assets['east49.js']=r'''   // East of the square: a cart road through rice terra
    }
    function dust49(x,y,w){
      for(let i=0;i<w;i+=3){
-       let u=x+i-w/2,d=5+ran(9);
+       let u=x+i-w/2,d=9+ran(6);
        f(u,y,4,d,['#ddae70','#ebbf82','#dca86e','#e3b679'][ran(4)]);
        if(!ran(7))f(u,y+3,4,2,ran(2)?'#f5d396':'#ba8957');
      }
    }
+   f(1800,850,1230,33,'#daac6b');
+   for(const x of [2416,2890])f(x-35,520,72,341,'#dbaf74');
    for(let x=1804;x<3027;x+=6){
      let y=865+5*Math.sin(x/63);
      for(let k=0;k<4;k++)dust49(x,y-18+k*8+ran(5),9);
@@ -926,6 +963,21 @@ assets['east49.js']=r'''   // East of the square: a cart road through rice terra
    }
    rice49(2493,607,319,92);rice49(2493,729,319,82);
    for(let i=0;i<4;i++)rice49(2416+i*150,303,121,98);
+   for(let j=0;j<560;j++){
+    const x=2473+ran(351),y=[599,703,722,819][ran(4)]+ran(9);
+    if(j%8===0){ellipse(x,y,6+ran(6),3+ran(3),'#7a744d');f(x-3,y-3,6,2,'#d7c17b')}
+    else{f(x,y-6,2,9,j%2?'#9ba43b':'#747f32');f(x+2,y-4,4,3,'#858f32')}
+   }
+   for(let j=0;j<340;j++){
+     let x=2492+ran(303),y=(ran(2)?614:735)+ran(68);
+     f(x,y,3,8,'#445e23');f(x-2,y-3,3,4,'#a99a2d');f(x-2,y-4,5,3,'#d1b94d')
+   }
+   for(let i=0;i<5;i++){
+    let x=2512+i*60,y=600;
+    f(x-3,y-32,7,43,'#593822');f(x-2,y-30,3,40,'#b4854b');
+    for(let k=-2;k<3;k++)f(x-5,y-30+3*k,11,2,'#ead293');
+    if(i<4)for(let j=0;j<60;j++)f(x+j,y-31+Math.sin(j*Math.PI/60)*6,2,2,'#b89464')
+   }
    function willow49(x,y,sz){
      a.save();a.translate(x,y);a.scale(sz,sz);
      ellipse(24,0,108,28,'#1d353586');
@@ -1026,11 +1078,12 @@ assets['fish49.js']=r'''  function fish46(spot){
    function draw(){
     const z=clockF,flow=fast?79:24;
     const water=g.createLinearGradient(0,0,0,340);
-    for(const [a,col] of [[0,'#223e48'],[.29,'#51877a'],[.64,'#30726d'],[1,'#183e4b']])water.addColorStop(a,col);
+    for(const [a,col] of [[0,'#223e48'],[.245,'#096b68'],[.36,'#28736c'],[.64,'#286961'],[1,'#183e4b']])water.addColorStop(a,col);
     rect(0,0,800,340,water);
     if(sheet.naturalWidth&&!room){
       g.drawImage(villageExterior45(sheet),fast?2180:70,742,800,210,0,-113,800,200);
-      rect(0,0,800,90,'#193e4845')
+      rect(0,0,800,90,'#193e4845');
+      for(let i=0;i<12;i++)rect(0,76+i,800,1,'rgba(11,100,98,'+(i/12)+')')
     }
     for(let i=0;i<285;i++){
      let x=(i*137.83+z*flow*(.64+(i%9)*.09))%850-44,y=89+i*79%253+Math.sin(z*1.3+i)*2;
@@ -1061,7 +1114,8 @@ assets['fish49.js']=r'''  function fish46(spot){
     const tipX=185+Math.cos(angle)*164,tipY=181-Math.sin(angle)*164+(bit?16+Math.sin(z*26)*7:0);
     const fx=tipX+(fast?236:188)*a*(1-k)+(wait?Math.sin(t*2)*6:0)+k*39,fy=tipY+63+(228-tipY-63)*a-(cast?Math.sin(a*Math.PI)*116:0)+Math.sin(z*5)*2+(bit?28:0)-k*118+(wait&&bite-t<.7?Math.sin(t*20)*5:0);
     actor(g,'hero',149,227,114,1,'idle',z*1000,0,hero);
-    line(167,190,187,181,'#386572',13);oval(187,181,6,6,'#efbf88');
+    line(153,197,185,181,'#1e2833',12);line(153,196,181,182,'#3a5c77',8);
+    oval(181,184,6,6,'#efbf88');
     for(let [w,col] of [[5,'#41241e'],[2.4,'#d7ae67']]){
      g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(173,187);g.quadraticCurveTo((tipX+185)*.5+10,(tipY+181)*.5-(bit?52:12),tipX,tipY);g.stroke()
     }
@@ -1072,7 +1126,7 @@ assets['fish49.js']=r'''  function fish46(spot){
     if(bit||land||wait&&t<.34)for(let i=0;i<12;i++){
       const r=(t*2.7+i/12)%1;rect((land?532:fx)+(i%2?1:-1)*r*(i+3)*4,228-33*Math.sin(r*3.14),3,3,'#e8f8c3')
     }
-    if(land)carp(fx,fy+21,1.4,'#d6c587','#ab6434',1.35+Math.sin(z*21)*.4);
+    if(land)carp(fx,fy+20,1.3,'#d6c587','#ab6434',1.35+Math.sin(z*21)*.4);
     else if(!bit){rect(fx-2,fy-25,4,27,'#ffdfac');rect(fx-3,fy-25,6,11,'#ff5741');oval(fx,fy-5,5,7,'#f69b38');rect(fx-5,fy-3,10,2,'#fff2ce')}
     if(sky45.rain>.12)for(let i=0;i<38;i++){let x=i*123%800,r=(z*1.4+i/38)%1;ring(x,103+i*83%236,18*r,.58*(1-r))}
    }
@@ -1332,6 +1386,40 @@ edit('if(key49(e))return;',"""if(key49(e))return;
      e.preventDefault();if(!e.repeat)game36.pull();return
    }""")
 edit('if(!film&&!viewing&&/^(Arrow|Key[WASD])/.test(e.code))','if(!film&&!viewing&&!talking&&/^(Arrow|Key[WASD])/.test(e.code))')
+edit("   if(x>2220)return '东村口';", """   if(y>816&&x>1800)return x>2750?'芦苇滩':x>2375?'风汊':'河堤';
+   if(x>2840&&y<585)return '东村口';if(x>2350)return '稻田埂';""")
+edit("bank46:'柳岸钓位'}","bank46:'柳岸钓位',rapid49:'风汊钓位',crate49:'横木',reeds49:'芦苇滩'}")
+edit("['河埠头',826,943],['柳岸钓位',626,878]]:[];", "['河埠头',826,943],['柳岸钓位',626,878],['风汊',2510,880],['芦苇滩',2880,880]]:[];")
+edit("    if((m.pinSide48||m.rainQuest48===2)","""    if(!m.defer49&&m.reed49===1)return ['河里来的药篓','到芦苇滩捡回药篓','沿堤往东走，越过风汊钓位，留意水面上的红布。','reeds49'];
+    if(!m.defer49&&m.reed49===2)return ['河里来的药篓','把药篓交给桑大夫','回广场找树下的桑大夫，归还系着红布的药篓。','doctor48'];
+    if((m.pinSide48||m.rainQuest48===2)""")
+edit("      if(m.rainQuest48===1&&!good48())p.add", """      if([1,2].includes(m.reed49))p.add(m.defer49?'追踪药篓':'暂缓药篓，查看其他支线',()=>{m.defer49=m.defer49?0:1;journal48(true)});
+      if(!m.reed49&&village)p.add('河里来的药篓',()=>pin48('crate49'),'沿东边田埂到河堤横木旁');
+      if(m.rainQuest48===1&&!good48())p.add""")
+edit('const key=[m.food48,m.rest48,m.qi48,','const key=[m.reed49,m.defer49,m.food48,m.rest48,m.qi48,')
+edit('m.reed49=2;m.lift49=k;', 'm.defer49=0;m.reed49=2;m.lift49=k;')
+edit("!film&&who&&!who.prop&&!who.pet&&who!==hero&&!(who.id<0)", "!film&&who&&(!who.prop||['crate49','reeds49'].includes(who.local))&&!who.pet&&who!==hero&&!(who.id<0)")
+edit("limitLines(text,25).map(s=>[id,s])","limitLines(text,root.classList.contains('dialogue49')&&width>=1050&&height>=570?49:25).map(s=>[id,s])")
+edit("const villageFields49={source49:14","const villageFields49={reed49:3,lift49:3,defer49:1,source49:14")
+edit("if(key49(e))return;","""if(!document.getElementById('soundSettings')?.hidden){
+     if(e.code==='Escape'&&e.type==='keydown')document.getElementById('soundClose')?.click();
+     if(e.type==='keyup')pressed.delete(e.code);return
+   }
+   if(key49(e))return;
+   if(e.type==='keydown'&&!e.repeat&&!viewing&&!talking&&!film&&!rest49&&!duel49){
+     const k=['KeyC','KeyH','KeyB','KeyN','KeyR','KeyT'].indexOf(e.code);
+     if(k>=0){e.preventDefault();root.querySelectorAll('.right48 button')[k]?.click();return}
+     if(e.code==='KeyG'){e.preventDefault();atlas46();return}
+   }""")
+edit("n.setAttribute('aria-label',txt);ico(n,icons[i])", "n.setAttribute('aria-label',txt);n.title=txt+' · '+'CHBNRT'[i];ico(n,icons[i])")
+
+edit("const enabled48=a=>a.local==='chief48'?", """const enabled48=a=>['crate49','reeds49'].includes(a.local)&&m.reed49>=2?false:a.local==='chief48'?""")
+edit('const talkZoom=film||(talking&&room!==14);',"""const onBank49=talking&&['crate49','reeds49'].includes(who?.local);
+   const talkZoom=film||(talking&&room!==14&&!onBank49);""")
+edit('const aim=village&&!talkZoom?',"""const aim=onBank49?.38:talking&&!film?.49:village&&!talkZoom?""")
+edit("if(!document.getElementById('soundSettings')?.hidden)", "if(document.getElementById('soundSettings')?.hidden===false)")
+edit("if(teacher&&casts", "if(teacher&&casts",0)
+
 assert 'window.music482=' not in s and not list(root.glob('*.m4a'))
 assert len(s.split(sep))==len(files)
 for name,txt in zip(files,s.split(sep)):

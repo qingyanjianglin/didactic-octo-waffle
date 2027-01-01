@@ -127,6 +127,9 @@ jobs:
           rm -- weapon40-14-2.webp weapon40-14-27.webp weapon40-14-9.webp weapon40-14-26.webp weapon40-14-22.webp weapon40-14-25.webp weapon40-14-29.webp weapon40-14-30.webp weapon40-14-33.webp weapon40-15-2.webp weapon40-15-27.webp weapon40-15-9.webp weapon40-15-26.webp weapon40-15-22.webp weapon40-15-25.webp weapon40-15-29.webp weapon40-15-30.webp weapon40-15-33.webp castB31-2.webp castB31-3.webp
           sed -i -E 's/^[^{}]*\.explore[ ]*\{[^}]*\}//' style27.css
           sed -i 's/V48</V48.1</g' index.html
+          sed -i "s/gorge:'gorge'/gorge:'field-gorge'/" play27.js
+          test -s field-gorge.webp
+          grep -q "gorge:'field-gorge'" play27.js
           for script in *.js; do node --check "$script"; done
           python3 - <<'PYCODE'
           from pathlib import Path
@@ -135,7 +138,7 @@ jobs:
           d={f.name:sha(f.read_bytes()) for f in sorted(Path('.').iterdir()) if f.name!='sw.js'}
           assert len(d)==790
           def pack(obj):return json.dumps(obj,separators=(',',':'))
-          assert sha(pack({k:v for k,v in d.items() if k!='index.html'}).encode())=="640bca8e84889f56519794991e80a66699f9a8699a1fcada6be36ae9cc4b8e71"
+          assert sha(pack({k:v for k,v in d.items() if k!='index.html'}).encode())=="161b53a129f8e84177772f524ab56f6bd7df31c2224160830f59734191b595cb"
           p=Path('sw.js')
           s=p.read_text()
           print('worker',s[:150],s[-120:])
@@ -165,7 +168,7 @@ jobs:
           set -euo pipefail
           game="${SITE%/}/v48.1/"
           test "$game" = "https://qingyanjianglin.github.io/didactic-octo-waffle/v48.1/"
-          for path in index.html play27.js blood28.js style27.css sw.js weather45.js env45-rumble.mp3 env45-thunder47.mp3 field48.css create45.css map46.css village35.webp homes35.webp farm35.webp rooms35.webp env45-bird0.mp3 env45-hen0.mp3 env45-rain.mp3 score-inn45.mp3 voice47-{01..10}.mp3; do
+          for path in index.html field-gorge.webp play27.js blood28.js style27.css sw.js weather45.js env45-rumble.mp3 env45-thunder47.mp3 field48.css create45.css map46.css village35.webp homes35.webp farm35.webp rooms35.webp env45-bird0.mp3 env45-hen0.mp3 env45-rain.mp3 score-inn45.mp3 voice47-{01..10}.mp3; do
             url="$game$path"
             if [ "$path" = index.html ]; then url="$game"; fi
             curl --silent --show-error --fail --retry 5 --retry-all-errors --retry-delay 4 --max-time 20 "$url" -o check-file

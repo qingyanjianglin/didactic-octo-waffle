@@ -95,7 +95,7 @@ async function verify(root,output,executable){
   const deadline=setTimeout(()=>{
     console.error('Chrome QA timed out');
     child?.kill('SIGKILL');server.closeAllConnections();server.close();process.exitCode=1;
-  },150000);
+  },240000);
   const save=(name,data)=>fs.writeFileSync(path.join(output,name),data);
   const screenshot=async name=>{
     const image=await page('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
@@ -231,8 +231,36 @@ async function verify(root,output,executable){
     await tap('button.pin46','乌桐渡');await until('ferry','state.water32.map===3');
     console.log('PASS east gate, route, ferry');
     await screenshot('ferry.png');
+    assert(await evaluate(`(()=>{
+      const p=structuredClone(state);delete p.edition481;
+      Object.assign(p,{node:'dawn',side:{},x:9,y:8,spot:0});
+      const arch=emptyDB();arch.active='same';arch.slots.same.auto=p;arch.slots.same.books[1]=structuredClone(p);
+      const a=validateArchive(arch).slots.same;
+      return [a.auto,a.books[1]].every(q=>validSave(q,'same')&&!('node'in q)&&!('side'in q)&&q.water32.x===state.water32.x&&q.birth.knack===state.birth.knack)
+    })()`));
+    console.log('PASS migrated V48 schema auto and manual');
+    const report=await evaluate(`(async()=>{
+      const w=window.villageWeather45,c=new OfflineAudioContext(1,44100,44100),hits=[],orig=Math.random;
+      const ctx={currentTime:0,createGain:()=>c.createGain(),createBiquadFilter:()=>c.createBiquadFilter(),decodeAudioData:b=>c.decodeAudioData(b),createBufferSource(){
+       const n=c.createBufferSource(),start=n.start.bind(n);n.start=()=>{hits.push([ctx.currentTime,n.buffer.duration]);start()};return n
+      }};
+      const m=w.mixer(ctx,c.destination);
+      try{
+       Math.random=()=>0;
+       for(let i=0;i<100;i++){
+        ctx.currentTime=i;
+        const room=i<43?0:i<46?11:i<49?14:i<60?0:7;
+        m.mix(room,room!==7,w.sky(1,0,i>=49?3:2).rain,false,i<10?0:Infinity,0);
+        await new Promise(r=>setTimeout(r,22))
+       }
+       const out=await c.startRendering();
+       return [w.sky(1,0,3).label,hits,out.getChannelData(0).some(x=>Math.abs(x)>.001)]
+      }finally{Math.random=orig}
+    })()`);
+    console.log('Mixer',JSON.stringify(report));
+    assert.equal(report[0],'雷雨');assert(report[2]);assert(report[1].some(([t,d])=>t>=49&&d>3.6&&d<3.9));assert(report[1].some(([t,d])=>t>=60&&d>6.2&&d<6.6));
     const audio=fs.readdirSync(root).filter(s=>s.endsWith('.mp3')).sort();
-    const images=['farm35.webp','village35.webp','homes35.webp','rooms35.webp','places36.webp','hero32-0.webp','ink-0.webp'];
+    const images=fs.readdirSync(root).filter(n=>/\.(webp|png)$/.test(n));
     for(const name of images)assert(await evaluate(`(async()=>{const i=new Image();i.src=${JSON.stringify(name)};await i.decode();return i.naturalWidth>0})()`),name);
     for(const name of audio)assert(await evaluate(`(async()=>{const c=new OfflineAudioContext(1,1,22050);const a=await c.decodeAudioData(await (await fetch(${JSON.stringify(name)})).arrayBuffer());return a.duration>0})()`),name);
     console.log('PASS Chrome image and audio decode',images.length,audio.length);
@@ -276,3 +304,4 @@ async function main(){
   await verify(root,output,chrome);
 }
 main().catch(e=>{console.error(e.stack||e);process.exitCode=1});
+

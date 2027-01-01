@@ -126,6 +126,7 @@ async function verify(root,output,executable){
       const play=HTMLMediaElement.prototype.play;
       const watched=new WeakSet(),qa=window.__qaMusic={active:null,history:[],nativeEnds:0,errors:[]};
       HTMLMediaElement.prototype.play=function(...args){
+        if(/[/]score-[^/]+[.]mp3$/i.test(this.src))qa.errors.push(this.src);
         if(this instanceof HTMLAudioElement&&!watched.has(this)){
           watched.add(this);
           this.addEventListener('playing',()=>{
@@ -187,6 +188,12 @@ async function verify(root,output,executable){
     }
     const action=k=>tap('[data-act="'+k+'"]');
     await until('title',"document.querySelector('.titleCard .choices button')!==null && !document.getElementById('boot')");
+    await tap('#soundButton');
+    await sleep(400);
+    assert.equal(await evaluate('window.__qaMusic.history.length'),0);
+    assert.deepEqual(await evaluate('window.__qaMusic.errors'),[]);
+    console.log('PASS title without the old soundtrack');
+    await tap('#soundClose');
     await tap('.titleCard .choices button','开始旅程');
     await until('creation',"!!document.querySelector('.create45 .points46') && state===null");
     await action('age/10');await action('even');await action('book');
@@ -255,12 +262,14 @@ async function verify(root,output,executable){
       const skipped=await until('manual skip','window.__qaMusic.ready(22)');
       assert.notEqual(skipped,order[20],'Manual skip repeated the current song');
       await tap('#mode482');
-      await until('scene music restored',"['local','licensed'].includes(document.body.dataset.playlist)&&window.__qaMusic.active.paused");
+      await until('music paused','window.__qaMusic.active.paused');
+      const before=await evaluate('window.__qaMusic.active.currentSrc');
       await tap('#mode482');
-      await until('shuffle resumed','window.__qaMusic.ready(23)');
+      await until('music resumed','!window.__qaMusic.active.paused');
+      assert.equal(before,await evaluate('window.__qaMusic.active.currentSrc'));
       await tap('#soundClose');
       await until('sound settings dismissed',"document.querySelector('#soundSettings').hidden");
-      console.log('PASS manual skip, original score, shuffle resumed');
+      console.log('PASS manual skip, pause and resume');
       console.log('PASS uninterrupted scenes including battle, 20 native ends, 2 shuffled rounds + next',order.join(' '));
     }
     const hud=await evaluate(`Array.from(document.querySelectorAll('.right48 .item48,.bottom48 button,.left48 button'), e=>{

@@ -19,7 +19,11 @@ async function qa(browser,v){
   await route.fulfill({response,body:s.replace(marker,`window.probe={hero,room,m,get list(){return cast},get near(){return near?.local||near?.name},get now(){return clock},get rest(){return rest49},get xp(){return state.build22?.xp||0},get duel(){return duel49},get walk(){return V},get fish(){return count36(1)},get status(){return {x:hero.x,y:hero.y,room,viewing,talking,near:this.near,duel:!!duel49,qi:m.qi48,clock}},place(r,x,y){if(room===r){hero.x=x;hero.y=y;return} q.mem.room34=r;q.x=x;q.y=y;enter()}};`+marker)})
  })
  const nearby=async (r,x,y)=>{await evalPage(([a,b,c])=>probe.place(a,b,c),[r,x,y]);await wait(400)}
- const answer=label=>page.locator('.answers32:visible button').filter({hasText:label}).first().click()
+ async function advance(){
+   const more=page.locator('.answers32:visible button').filter({hasText:/^继续\s*›/})
+   for(let j=0;j<10&&await more.count();j++){await more.first().click();await wait(80)}
+ }
+ async function answer(label){await advance();await page.locator('.answers32:visible button').filter({hasText:label}).first().click()}
  const info=()=>evalPage(()=>probe.status)
  try{
   await page.goto(base)
@@ -65,7 +69,7 @@ async function qa(browser,v){
    await key('Escape')
   }
   await nearby(0,2210,871);await key('e')
-  await snap('basket-'+v)
+  await advance();await snap('basket-'+v)
   await answer(v?'搬开横木':'蓝银草')
   assert.equal(await evalPage(()=>probe.m.lift49),v?2:1)
   await key('Escape')
@@ -112,11 +116,11 @@ async function qa(browser,v){
   if(!v){
    await nearby(7,586,510)
    let n=await evalPage(()=>{const a=probe.list.find(a=>a.resident&&a.i===6);return a&&[a.x,a.y]})
-   if(n){await nearby(7,n[0],n[1]+36);await key('e');await wait(240);await snap('inn')
+   if(n){await nearby(7,n[0],n[1]+36);await key('e');await wait(240);await advance();await snap('inn')
     console.log('INN',await info(),await page.locator('.answers32').innerText())
     await answer('往来')
     await page.getByRole('button',{name:/出言挑衅/}).first().click()
-    await page.getByRole('button',{name:/继续挑衅/}).first().click()
+    await advance();await page.getByRole('button',{name:/继续挑衅/}).first().click()
     await wait(230);await snap('rumor')
     console.log('REPUTATION',await evalPage(()=>({source:probe.m.source49,reach:probe.m.reach49})))
     assert(await evalPage(()=>probe.m.source49===7));await key('Escape')

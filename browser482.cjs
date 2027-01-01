@@ -1,5 +1,5 @@
 'use strict';
-// Usage: node browser48.cjs path/to/v48 [artifact-directory]
+// Usage: node browser482.cjs path/to/v48.2 [artifact-directory]
 // Works with stock Node 22+ and Google Chrome. Only a temporary profile and
 // a local pipe are used. No debugging endpoint, browser login or public server.
 const fs = require('node:fs');
@@ -16,7 +16,7 @@ const binaries = ['/usr/bin/google-chrome', '/opt/google/chrome/google-chrome',
 const chromeEnv = {PATH:'/usr/local/bin:/usr/bin:/bin', LANG:'C.UTF-8', LC_ALL:'C.UTF-8'};
 const types = {
   html:'text/html; charset=utf-8', css:'text/css; charset=utf-8', js:'text/javascript; charset=utf-8',
-  webp:'image/webp', png:'image/png', jpg:'image/jpeg', mp3:'audio/mpeg', wav:'audio/wav',
+  webp:'image/webp', png:'image/png', jpg:'image/jpeg', m4a:'audio/mp4', mp3:'audio/mpeg', wav:'audio/wav',
   webmanifest:'application/manifest+json', json:'application/json', woff2:'font/woff2', ico:'image/x-icon'
 };
 
@@ -121,6 +121,32 @@ async function verify(root,output,executable){
     await page('Page.enable');await page('Runtime.enable');await page('Page.bringToFront');
     await page('Emulation.setDeviceMetricsOverride',{width:852,height:393,deviceScaleFactor:2,mobile:true});
     await page('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    // Observe detached audio elements without changing how they play.
+    await page('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+      const play=HTMLMediaElement.prototype.play;
+      const watched=new WeakSet(),qa=window.__qaMusic={active:null,history:[],nativeEnds:0,errors:[]};
+      HTMLMediaElement.prototype.play=function(...args){
+        if(this instanceof HTMLAudioElement&&!watched.has(this)){
+          watched.add(this);
+          this.addEventListener('playing',()=>{
+            const name=this.dataset.tune||new URL(this.currentSrc||this.src,location.href).pathname.split('/').pop();
+            if(!/^tune[0-9]{2}[.]m4a$/.test(name))return;
+            if(qa.active!==this||qa.history.at(-1)!==name)qa.history.push(name);
+            qa.active=this;
+          });
+          this.addEventListener('ended',e=>{if(e.isTrusted&&qa.active===this)qa.nativeEnds++});
+          this.addEventListener('error',()=>{if(this.hasAttribute('src'))qa.errors.push(this.src)});
+        }
+        return Reflect.apply(play,this,args);
+      };
+      qa.ready=n=>{
+        const a=qa.active;
+        if(qa.errors.length)throw Error('Audio load failed: '+qa.errors.join(', '));
+        if(qa.history.length>n)throw Error('Extra track starts: '+qa.history.join(', '));
+        return qa.history.length===n&&a&&!a.paused&&!a.ended&&!a.seeking&&!a.loop&&
+          a.readyState>=2&&a.currentTime>0&&Number.isFinite(a.duration)&&a.duration>1&&qa.history[n-1];
+      };
+    })()`});
     const nav=await page('Page.navigate',{url});
     assert(!nav.errorText,nav.errorText);
     const evaluate=async expression=>{
@@ -190,6 +216,53 @@ async function verify(root,output,executable){
       stats:Array.from(state.birth.stats),valid:!!validSave(state,'same')})`);
     assert.deepEqual(actual,{map:0,room:0,age:10,spirit:'蓝电霸王龙',knack:9,stats:[6,6,6,6,6],valid:true});
     await screenshot('village.png');
+
+    {
+      const expected=Array.from({length:10},(_,i)=>'tune'+String(i+1).padStart(2,'0')+'.m4a');
+      // Private songs never enter the runner. A short silent AAC stream exercises
+      // the same JSON, Blob, IndexedDB and browser playback path for all ten slots.
+      const fixture='AAAAHGZ0eXBNNEEgAAACAE00QSBpc29taXNvMgAAAAhmcmVlAAABeW1kYXTeAgBMYXZjNjEuMTkuMTAxAAIwQA4BGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAARabW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAD6AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAA4V0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAD6AAAAAAAAAAAAAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAA+gAAAEAAABAAAAAAL9bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABWIgABXIhVxAAAAAAALWhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABTb3VuZEhhbmRsZXIAAAACqG1pbmYAAAAQc21oZAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAACbHN0YmwAAABqc3RzZAAAAAAAAAABAAAAWm1wNGEAAAAAAAAAAQAAAAAAAAAAAAEAEAAAAABWIgAAAAAANmVzZHMAAAAAA4CAgCUAAQAEgICAF0AVAAAAAABdwAAAAtkFgICABROIVuUABoCAgAECAAAAIHN0dHMAAAAAAAAAAgAAAFcAAAQAAAAAAQAAAIgAAAAcc3RzYwAAAAAAAAABAAAAAQAAAFgAAAABAAABdHN0c3oAAAAAAAAAAAAAAFgAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAAFHN0Y28AAAAAAAAAAQAAACwAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAAWAAAAAEAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYxLjcuMTAz';
+      await evaluate(`(()=>{
+        const input=document.querySelector('#import482'), d=new DataTransfer();
+        if(document.querySelector('#soundSettings').hidden)document.querySelector('#soundButton').click();
+        const songs=Array.from({length:10},(_,i)=>['Fixture '+(i+1),.25+.02*i,'${fixture}']);
+        const pack=new File([JSON.stringify({v:1,songs})],'test.wtmusic',{type:'application/octet-stream'});
+        d.items.add(pack);input.files=d.files;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        return true;
+      })()`);
+      const order=[await until('playing first song','window.__qaMusic.ready(1)')];
+      const noRestart=await evaluate(`(async()=>{
+        const qa=window.__qaMusic,first=qa.active,t=first.currentTime;
+        for(const scene of [['explore',3,'inn'],['explore',4,'shore'],['explore',2,'rainScore'],['battle',0],['explore',0]]){
+          gameSound.scene(...scene);
+          await new Promise(r=>setTimeout(r,100));
+          if(qa.active!==first||first.paused||first.currentTime<t||qa.history.length!==1)return false;
+        }
+        return first.currentTime>t
+      })()`);
+      assert(noRestart,'Changing scenes interrupted the active song');
+      for(let n=2;n<=21;n++){
+        await evaluate('(()=>{const a=window.__qaMusic.active;a.currentTime=a.duration-.15;return true})()');
+        order.push(await until('song '+n,'window.__qaMusic.ready('+n+')'));
+      }
+      assert.equal(await evaluate('window.__qaMusic.nativeEnds'),20,'Not all tracks ended naturally after seeking');
+      const first=order.slice(0,10),second=order.slice(10,20);
+      for(const round of [first,second])assert.deepEqual([...round].sort(),expected);
+      assert.notDeepEqual(first,second,'Second round repeats the same order');
+      for(const n of [10,20])assert.notEqual(order[n-1],order[n],'Repeated song at shuffle boundary');
+      await tap('#nextMusic');
+      const skipped=await until('manual skip','window.__qaMusic.ready(22)');
+      assert.notEqual(skipped,order[20],'Manual skip repeated the current song');
+      await tap('#mode482');
+      await until('scene music restored',"['local','licensed'].includes(document.body.dataset.playlist)&&window.__qaMusic.active.paused");
+      await tap('#mode482');
+      await until('shuffle resumed','window.__qaMusic.ready(23)');
+      await tap('#soundClose');
+      await until('sound settings dismissed',"document.querySelector('#soundSettings').hidden");
+      console.log('PASS manual skip, original score, shuffle resumed');
+      console.log('PASS uninterrupted scenes including battle, 20 native ends, 2 shuffled rounds + next',order.join(' '));
+    }
     const hud=await evaluate(`Array.from(document.querySelectorAll('.right48 .item48,.bottom48 button,.left48 button'), e=>{
       const r=e.getBoundingClientRect();return [e.textContent.slice(0,6),
          r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))]})`);
@@ -264,6 +337,11 @@ async function verify(root,output,executable){
     for(const name of images)assert(await evaluate(`(async()=>{const i=new Image();i.src=${JSON.stringify(name)};await i.decode();return i.naturalWidth>0})()`),name);
     for(const name of audio)assert(await evaluate(`(async()=>{const c=new OfflineAudioContext(1,1,22050);const a=await c.decodeAudioData(await (await fetch(${JSON.stringify(name)})).arrayBuffer());return a.duration>0})()`),name);
     console.log('PASS Chrome image and audio decode',images.length,audio.length);
+    await page('Page.reload',{ignoreCache:true});
+    await until('title after reload',"document.querySelector('.titleCard .choices button')!==null&&!document.getElementById('boot')&&window.__qaMusic.history.length===0");
+    await tap('#soundButton');
+    await until('device playlist after reload','window.__qaMusic.ready(1)');
+    console.log('PASS remembered local music after reload');
     assert.deepEqual(errors,[],'Game errors detected: '+errors.join('\n'));
     const result={browser,viewport:[852,393],deviceScaleFactor:2,preview,actual,rendered,errors};
     save('result.json',JSON.stringify(result,null,2)+'\n');

@@ -1,9 +1,9 @@
-name: Publish Wutong V50 forest
+name: Publish the current Wutong game
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/wutong-v50-pages.yml', 'v50/**']
+    paths: ['.github/workflows/wutong-v50-pages.yml', 'v50/**', 'v51/**']
 permissions:
   contents: read
   pages: write
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 19
+    timeout-minutes: 24
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -184,6 +184,7 @@ jobs:
           sparse-checkout: |
             v49
             v50
+            v51
       - name: Build V49 from the public release
         run: |
           set -euo pipefail
@@ -195,7 +196,7 @@ jobs:
           grep -Fq 'V49</title>' public/v49/index.html
           test "$(find public/v49 -name '*.mp3' | wc -l)" -eq 28
           test "$(find public/v49 -name '*.m4a' | wc -l)" -eq 0
-      - name: Assemble V50, verify both stat pools, trails, roads, interactions and saves
+      - name: Assemble the source assets and verify the base
         run: |
           set -euo pipefail
           cp -a public/v49 public/v50
@@ -204,27 +205,47 @@ jobs:
           grep -Fq 'V50</title>' public/v50/index.html
           test "$(find public/v50 -name '*.mp3' | wc -l)" -eq 28
           test "$(find public/v50 -name '*.m4a' | wc -l)" -eq 0
-          node release49/v50/traits50-test.cjs public/v50
-          node release49/v50/roads50-test.cjs public/v50
-          node release49/v50/forest-test.cjs public/v50
-          npm install --prefix release49/v50 --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
-          if [ -z "$(fc-list :lang=zh)" ]; then sudo apt-get -qq install -y fonts-wqy-zenhei || true; fi
-      - name: Check first frames and walk from creation to the deepest woods in Chrome
-        timeout-minutes: 8
+      - name: Verify village, interactions, movement, cultivation and combat
         run: |
-          python3 -m http.server 8450 --bind 127.0.0.1 --directory public > /dev/null 2>&1 &
-          node release49/v50/artplay50.cjs
-          node release49/v50/travel50.cjs
+          set -euo pipefail
+          cp -a public/v50 public/v51
+          python3 release49/v51/release.py public/v51
+          grep -Fq 'V51</title>' public/v51/index.html
+          node release49/v50/traits50-test.cjs public/v51
+          for t in release49/v51/*-test.cjs; do node "$t" public/v51; done
+          npm install --prefix release49 --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
+          if [ -z "$(fc-list :lang=zh)" ]; then sudo apt-get -qq install -y fonts-wqy-zenhei || true; fi
+      - name: Check village, cupboard, farming and first frames in Chrome
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8450 --bind 127.0.0.1 --directory public >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          base=http://127.0.0.1:8450/v51/
+          sleep 1
+          node release49/v50/artplay50.cjs "$base"
+          failed=0
+          node release49/v51/farm51-live.cjs "$base" & farm=$!
+          node release49/v51/interact51-live.cjs "$base" || failed=1
+          wait "$farm" || failed=1
+          node release49/v51/walk51.cjs "$base" || failed=1
+          exit "$failed"
+      - name: Check landscape touch and walk across all five habitats
+        timeout-minutes: 7
+        run: |
+          python3 -m http.server 8450 --bind 127.0.0.1 --directory public >/dev/null 2>&1 &
+          node release49/v51/travel51.cjs
       - name: Keep the test screens for visual review
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: desktop-v50-${{ github.run_attempt }}
+          name: desktop-v51-${{ github.run_attempt }}
           path: proof
           retention-days: 2
       - name: Retire old games and publish only the tested release
         run: |
-          python3 release49/v50/publish.py public/v50 published
+          python3 release49/v51/publish.py public/v51 published
           node --check published/v49/sw.js
           test "$(find published -name play27.js | wc -l)" -eq 1
           test "$(find published -name blood28.js | wc -l)" -eq 1
@@ -232,12 +253,12 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: published
-          name: github-pages-v50-attempt-${{ github.run_attempt }}
+          name: github-pages-v51-attempt-${{ github.run_attempt }}
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: github-pages-v50-attempt-${{ github.run_attempt }}
+          artifact_name: github-pages-v51-attempt-${{ github.run_attempt }}
       - name: Check public game without credentials
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
@@ -255,29 +276,29 @@ jobs:
             echo "Public content mismatch at $path" >&2
             return 1
           }
-          for old in '' v31.html v44/ v45/ v46/ v47.1/ v48/ v48.1/ v48.2/ v48.3/ v49/ v50/; do
+          for old in '' v31.html v44/ v45/ v46/ v47.1/ v48/ v48.1/ v48.2/ v48.3/ v49/ v50/ v51/; do
             check_current "${SITE%/}/$old" published/index.html
             echo "Verified redirect from /${old}"
           done
-          test "$(curl --max-time 30 -sS -o /dev/null -w '%{http_code}' "${SITE%/}/v49/play27.js")" = 404
+          test "$(curl --max-time 30 -sS -o /dev/null -w '%{http_code}' "${SITE%/}/v50/play27.js")" = 404
           for path in index.html field-gorge.webp play27.js blood28.js style27.css sw.js weather45.js env45-rumble.mp3 env45-thunder47.mp3 field48.css create45.css map46.css village35.webp homes35.webp farm35.webp rooms35.webp env45-bird0.mp3 env45-hen0.mp3 env45-hen1.mp3 fauna49-{cat,dog,cow,duck,bird4,bird5,flap}.mp3 env45-rain.mp3 voice47-{01..10}.mp3; do
             url="$game$path"
             if [ "$path" = index.html ]; then url="$game"; fi
-            check_current "$url" "public/v50/$path"
+            check_current "$url" "public/v51/$path"
             echo "Public check passed for $url"
           done
-          echo "[Play Wutong V50]($game)" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Play Wutong V51]($game)" >> "$GITHUB_STEP_SUMMARY"
       - name: Play the anonymous public release from a fresh browser
         timeout-minutes: 7
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          node release49/v50/travel50.cjs "${SITE%/}/play/"
+          node release49/v51/travel51.cjs "${SITE%/}/play/"
       - name: Keep the live test screenshots
         if: steps.deployment.outcome == 'success' && !cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: live-v50-${{ github.run_attempt }}
+          name: live-v51-${{ github.run_attempt }}
           path: proof
           retention-days: 2

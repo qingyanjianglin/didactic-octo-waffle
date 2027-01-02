@@ -1,0 +1,76 @@
+/* Glazed wood, warm parchment ink and the brass trim of the village HUD. */
+.vTalk51{--reed51:#e5bb78;--ink51:#112920;--paper51:#fff2d4;--edge51:#c4a46e5c;--leaf51:#bbceb4}
+.world32.vTalk51 .cover32{background:linear-gradient(104deg,#10211d26,#1a1d1852)}
+.world32.vTalk51 .cover32 .board32.life36:not(.work36,.profile46,.story47,.verse47,.moves49,.roast41,.soul49){
+ padding:.55em 1.18em 1em;color:var(--paper51);border:1px solid #c39d61b8;border-radius:3px;
+ background:linear-gradient(138deg,#273e34f2,#132923f7 62%,#171f19fa),#15271bcc;
+ box-shadow:0 .42em 1.5em #110f0d61,inset 0 0 0 3px #1019139c,inset 0 0 0 4px #d4ac631e;
+ scrollbar-width:thin;scrollbar-color:var(--edge51) transparent
+}
+.vTalk51 .cover32 .life36:not(.work36,.profile46,.story47,.verse47,.moves49,.roast41,.soul49) .lifeHead36{
+ top:-.56em;background:#20362d;border-color:#ccb0746e;padding:.4em 0 .5em
+}
+.vTalk51 .cover32 .lifeHead36 strong{font:700 1.15em/1.4 'Songti SC','STSong',serif;color:#ffdda2}
+.vTalk51 .cover32 .lifeHead36 small{white-space:nowrap;font:500 .89em/1.2 system-ui,sans-serif;color:#efd49a}
+.vTalk51 .cover32 .life36:not(.work36,.profile46,.story47,.verse47,.moves49,.roast41,.soul49) :is(.lifeHead36,.lifeGrid36) button{
+ border:1px solid var(--edge51);border-radius:2px;box-shadow:inset 0 0 0 2px #10291f3d;
+ background:linear-gradient(107deg,#f4e0a90c,transparent);outline:none;color:var(--paper51);font-weight:500;text-shadow:none
+}
+.vTalk51 .cover32 .life36:not(.work36,.profile46,.story47,.verse47,.moves49,.roast41,.soul49) .lifeGrid36 button{
+ min-height:clamp(37px,9cqh,59px);align-items:flex-start;line-height:1.4;text-align:left;padding:.45em .85em;
+}
+.vTalk51 .cover32 .life36:not(.work36,.profile46,.story47,.verse47,.moves49,.roast41,.soul49) .lifeGrid36 button.gold36{
+ color:#f6d18a;background:linear-gradient(110deg,#bd984e21,#624e2e12);border-color:#d6ae636b
+}
+.vTalk51 .cover32 .life36:not(.work36,.profile46,.story47,.verse47,.moves49,.roast41,.soul49) :is(.lifeGrid36 button small,.lifeNote36){
+ color:var(--leaf51);font-weight:400
+}
+.vTalk51 .cover32 .life36 .lifeGrid36 button:not(:disabled):is(:hover,:focus-visible,:active),
+.vTalk51 .cover32 .life36 .lifeHead36 button:is(:hover,:focus-visible,:active){
+ background:linear-gradient(101deg,#d7ad6540,#d7ad6512)!important;border-color:#d9b06b!important;color:#ffdc96!important
+}
+.vTalk51 .cover32 .market51 .lifeGrid36{gap:.38em .9em}
+.vTalk51 .cover32 .market51 .lifeGrid36 .ware51.ware51{
+ display:grid;grid-template-columns:minmax(3.5em,1fr) 1.15fr auto;align-items:center;gap:.2em;
+ background:none;border-width:0 0 1px;padding:.48em .25em;box-shadow:none;border-color:#d7b06a47;
+}
+.vTalk51 .cover32 .market51 .lifeGrid36 button.ware51 small{margin:0}
+.vTalk51 .cover32 .market51 .lifeGrid36 button.ware51 span{
+ font-size:.92em;color:#ffda8f;border-left:1px solid #c3ac7378;padding-left:.68em;white-space:nowrap
+}
+.vTalk51 .cover32 .market51 .lifeGrid36 button.tradeMode51.tradeMode51{
+ align-items:center;background:#baa36b17;color:var(--reed51);min-height:34px
+}
+.vTalk51 .cover32 .room51.board32{width:min(61cqw,32em)}
+.vTalk51 .cover32 .room51 .lifeGrid36{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vTalk51 .cover32 .room51 .lifeGrid36 button:only-child{grid-column:1/-1}
+.world32.vTalk51 .hint49{font-size:clamp(14px,min(3.9cqh,1.85cqw),22px);inset:auto 10% 23%;letter-spacing:.045em;padding:.65em;background:linear-gradient(90deg,transparent,#13261ded 15% 85%,transparent)}
+.world32.vTalk51.dialogue49::before{background:linear-gradient(0deg,#111f19fc,#172b23f5 61%,#172920da 78%,transparent)}
+.world32.vTalk51.dialogue49 .answers32:not([hidden]) button:nth-child(n){
+ background:linear-gradient(90deg,#f3d4900d,transparent 93%)!important;
+ border-top:1px solid #d1b47a30!important;color:var(--paper51);outline:0;min-height:clamp(36px,7cqh,58px);padding:.39em .72em
+}
+.world32.vTalk51.dialogue49 .answers32:not([hidden]) button:nth-child(n):enabled:is(:hover,:focus-visible,:active){
+ color:#ffe6a9;background:linear-gradient(90deg,#edc4714d,#edc4710a)!important;box-shadow:inset .14em 0 0 #d2a45c!important
+}
+.world32.vTalk51.dialogue49 .answers32 button::before{color:#d5b67e}
+.world32.vTalk51.dialogue49 .answers32.long:not([hidden]){column-gap:1em}
+.world32.vTalk51:not(.dialogue49) .answers32:not([hidden]) button:nth-child(n){
+ background:linear-gradient(145deg,#294135f7,#14241ff7);border-radius:2px;border:1px solid #bb985bcd;
+ color:var(--paper51);box-shadow:inset 0 0 0 2px #0f1817aa;text-shadow:none
+}
+.world32.vTalk51:not(.dialogue49) .answers32:not([hidden]) button:enabled:is(:hover,:focus-visible,:active){
+ color:#ffdf96;border-color:#f3c579;background:#41513a
+}
+@container(max-height:430px){
+ .world32.vTalk51.dialogue49:has(.answers32.long button:nth-child(7)){--talkDepth:clamp(155px,42cqh,196px)}
+ .world32.vTalk51.dialogue49 .answers32:not([hidden]) button:nth-child(n){padding:.33em .3em}
+ .world32.vTalk51.dialogue49 .answers32.long:not([hidden]){column-gap:.55em}
+ .vTalk51 .cover32 .market51 .lifeGrid36{gap:.13em .54em}
+}
+@container(max-width:768px){
+ .vTalk51 .cover32 .market51 .lifeGrid36 .ware51.ware51{grid-template-columns:1fr auto;font-size:13px}
+ .vTalk51 .cover32 .market51 .lifeGrid36 .ware51.ware51 small{grid-row:2}
+ .vTalk51 .cover32 .market51 .lifeGrid36 .ware51.ware51 span{grid-column:2;grid-row:1/3;align-self:center}
+ .vTalk51 .cover32 .room51.board32{width:80cqw}
+}

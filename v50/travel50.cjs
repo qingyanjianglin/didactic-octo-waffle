@@ -51,7 +51,21 @@ async function journey(b,compact){
   // The deer may start as far as 472 units from camp.
   await hold('d',()=>p.waitForFunction(()=>document.querySelector('[data-beast="0"]:not([hidden])')?.getBoundingClientRect().left<innerWidth*.73))
   await wait(160)
-  await click(p.locator('[data-beast="0"]'))
+  // Tap the visible body during its patrol. Locator.tap waits for two
+  // identical frames, which never occur for a moving target.
+  const deer=await p.waitForFunction(()=>{
+   const b=document.querySelector('[data-beast="0"]:not([hidden])')
+   if(!b)return false
+   const r=b.getBoundingClientRect()
+   for(const v of [.55,.7,.4])for(const u of [.5,.3,.7]){
+    const x=r.left+r.width*u,y=r.top+r.height*v
+    if(document.elementFromPoint(x,y)?.closest('[data-beast]')===b)return {x,y}
+   }
+   return false
+  })
+  const point=await deer.jsonValue()
+  if(compact)await p.touchscreen.tap(point.x,point.y)
+  else await p.mouse.click(point.x,point.y)
   await p.locator('.survey50').waitFor({state:'visible'})
   const story=await p.locator('.survey50').innerText();console.log(label,'Pre-fight',story)
   assert.match(story,/125年.*9级/);assert.match(story,/百年/)

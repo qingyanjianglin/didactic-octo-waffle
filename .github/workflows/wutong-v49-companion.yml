@@ -1,0 +1,32 @@
+name: Check V49 companion and twilight on the public game
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wutong-v49-companion.yml', 'tests49/companion.cjs']
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tests49
+            v49
+      - name: Prepare desktop Chrome controls
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
+          if [ -z "$(fc-list :lang=zh)" ]; then sudo apt-get -qq install -y fonts-wqy-zenhei || true; fi
+      - name: Create a hero, win a spar, recruit, resolve a rumour and meditate at the inn
+        run: node tests49/companion.cjs
+      - name: Keep the walk screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-v49-companion-${{ github.run_attempt }}
+          path: proof
+          retention-days: 2

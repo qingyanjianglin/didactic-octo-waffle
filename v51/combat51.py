@@ -82,6 +82,15 @@ edit("if(near?.wild50)approach(near);else groveMap()","if(threat51)encounter(thr
 edit('720+i*2928','720+i*(Canopy50.W-720)/5')
 edit('720+(i+1)*2928','720+(i+1)*(Canopy50.W-720)/5')
 edit('  function encounter(a){','  function encounter(a,ambush51=false){')
+edit("   c.enemyHp=630+185*c.allies.length;", """   c.bossName=b.id==='deer'?'苔角鹿 · 125年':'灰爪狸 · 168年';
+   c.enemyHp=630+185*c.allies.length;""")
+edit('   if(dis(hero,a)<129)return talk(a);',"""   if(forest&&a.wild50&&a.mood==='避人'&&dis(hero,a)<339)return talk(a);
+   if(dis(hero,a)<129)return talk(a);""")
+edit('if(forest&&dis(hero,a)>148)approach(a);',"""if(forest&&dis(hero,a)>(a.mood==='避人'?338:148))approach(a);""")
+edit('   if(!film&&!viewing&&target){',"""   if(forest&&target?.a?.mood==='避人'&&dis(hero,target.a)<286){
+    const animal=target.a;target=null;talk(animal);vx=vy=0
+   }
+   if(!film&&!viewing&&target){""")
 edit("     bridge22.run({title:regionName(a.x)+' · '+a.age+'年',bossName:a.name+' · '+a.lv+'级',beast:a.model,variant:a.style,", """     const trial=trial51(a);
      bridge22.run({title:regionName(a.x)+' · '+Canopy50.tiers[a.tier],bossName:woodLabel(a),beast:a.model,variant:a.style,ambush51,...trial,""")
 edit('enemyHp:Math.round(a.hp*(1+.18*allies.length)),wildForce50:a.force,','enemyHp:Math.round(trial.enemyHp*(1+.18*allies.length)),')
@@ -101,13 +110,7 @@ edit('    if(a.wild50){wild.move(a,dt,hero,target?.a);continue}',"""    if(a.wil
      continue
     }
     if(forest&&a.id>=0&&a.ox<750){
-     const danger=wild.pack.find(u=>!u.down&&u.x<1050&&Math.hypot(u.x-a.x,u.y-a.y)<394);
-     if(danger){
-      a.dir=1;a.walk=a.x>a.ox-62;
-      if(a.walk)a.x-=dt*87;
-      if(danger.j>1)danger.safe=1.8;
-      continue
-     }
+     if(Wild51.watch(a,wild.pack,dt))continue;
      a.walk=false
     }""")
 edit('   if(hud48)hud48(false,t);if(forest)alongTrail();',"""   if(hud48)hud48(false,t);
@@ -116,6 +119,7 @@ edit('   if(hud48)hud48(false,t);if(forest)alongTrail();',"""   if(hud48)hud48(f
     threat51=wild.pack.find(a=>!a.down&&a.mood==='猎食'&&a.action&&dis(hero,a)<430)||null;
     alongTrail()
    }""")
+edit('const d=quiet41&&a.resident?a.dir:', 'const d=forest&&a.alert51?1:quiet41&&a.resident?a.dir:')
 edit("     arena22.creature32(c,{x,y:a.y,angle:(a.walk?a.dir:d)>0?0:Math.PI},{walking:a.walk&&!talking,cycle:a.cycle||0},time,.75+a.tier*.067,a.model,small);","""     Wild51.mark(c,a,scale,a===near||a===who,talking);
      const action=a.action==='冲扑'?'charge':a.action==='蓄势'||a.action==='戒备'?'warn':'';
      arena22.creature32(c,{x,y:a.y,state:action,angle:(a.walk||action?a.dir:d)>0?0:Math.PI},{walking:a.walk&&!talking,cycle:a.cycle||0},time,.75+a.tier*.067,a.model,small&&!a.walk);""")

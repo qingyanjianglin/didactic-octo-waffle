@@ -80,7 +80,8 @@ between('  function home40(j){','  // The pot belongs',r"""  function result51(t
    root.classList.add('dialogue49');
    line(hero,found);
    bubble.querySelector('strong').textContent=j===1?'衣柜':'木箱';
-   choices([[j===1?'合上柜门':'盖上箱子',done],...ops]);save()
+   const close=()=>{m['peek41'+r]&=~bit;done()};
+   choices([[empty?'先离开':j===1?'合上柜门':'盖上箱子',close],...ops]);save()
   }
 
 """)

@@ -3,6 +3,51 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright-core')
 const base=process.argv[2]||'http://127.0.0.1:8450/v51/', live=base.startsWith('https:')
 const mkdir=()=>fs.mkdirSync('proof',{recursive:true}); mkdir()
+// A separate throwaway browser profile checks a legacy save at a fixed point
+// on the path. No fixture ever runs against the live site.
+async function battleFromSave(browser,archive){
+ assert(!live)
+ const p=await browser.newPage({viewport:{width:1440,height:810},locale:'zh-CN',serviceWorkers:'block'})
+ const issues=[]
+ p.on('pageerror',e=>{issues.push(e.message);console.error(e.stack)})
+ p.setDefaultTimeout(12000)
+ const snap=name=>p.screenshot({path:'proof/duel-'+name+'.jpg',quality:88})
+ const q=archive.slots[archive.active].auto.water32
+ const oldKey='wutong-world-bell25-v50'
+ // The old map was 15360 by 3264. Seed 344 places a 4628-year ape at
+ // (13060,2158) after migrating to the wider forest.
+ q.x=1600+(12968-1600)*(15360-1600)/(23552-1600)
+ q.y=1632+(2158-2096)/1.22
+ q.forest50={seed:344,down:[],traces:1,clocks:Array(217).fill(0)}
+ const fixture=JSON.stringify(archive)
+ try{
+  await p.addInitScript(([k,data])=>localStorage.setItem(k,data),[oldKey,fixture])
+  await p.goto(base,{waitUntil:'domcontentloaded'})
+  await p.locator('.titleCard .choices button').filter({hasText:'继续上次进度'}).first().click()
+  await p.locator('.world32 .bottom48').waitFor({state:'visible'})
+  await p.locator('.close50').filter({hasText:'4628年'}).first().waitFor({state:'visible'})
+  await snap('trail')
+  await p.keyboard.press('e')
+  const label=await p.locator('.survey50').innerText()
+  assert.match(label,/4628年/);assert.match(label,/千年/);assert.match(label,/极险/);assert.doesNotMatch(label,/级/)
+  await snap('warning')
+  await p.locator('.answers32 button').filter({hasText:'迎战'}).first().click()
+  const boss=p.locator('.a22-boss strong')
+  await boss.filter({hasText:'4628年'}).waitFor({state:'visible'})
+  assert.doesNotMatch(await boss.innerText(),/级/)
+  await snap('arena')
+  await p.locator('.a22-hud .escape51').click()
+  await p.locator('.a22-hud').waitFor({state:'detached'})
+  await p.locator('.world32 .bottom48').waitFor({state:'visible'})
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),oldKey),fixture)
+  const after=await p.evaluate(()=>{const db=JSON.parse(localStorage.getItem('wutong-world-bell25-v51'));return db.slots[db.active].auto.water32})
+  assert.equal(after.map,1);assert.equal(after.forest50.land51,1);assert.deepEqual(after.forest50.down,[])
+  assert(Math.abs(after.x-12968)<3&&Math.abs(after.y-2158)<3)
+  assert.deepEqual(issues,[])
+  console.log('Legacy forest resumed, high-risk warning, 4628-year arena and safe withdrawal OK',label)
+ }catch(e){await snap('failure').catch(()=>{});throw e}
+ finally{await p.close()}
+}
 async function journey(b,compact){
  const label=compact?'mobile':'desktop'
  const p=await b.newPage({viewport:compact?{width:844,height:390}:{width:1440,height:810},hasTouch:compact,locale:'zh-CN',serviceWorkers:'block'})
@@ -91,6 +136,7 @@ async function journey(b,compact){
   }
   await p.keyboard.press('e')
   await opt('辨认足迹');await opt('再看一眼');await opt('退开')
+  if(!live)await battleFromSave(b,await p.evaluate(()=>JSON.parse(localStorage.getItem('wutong-world-bell25-v51'))))
   const marks=live?[2340]:[5470,10140,15500,22300]
   for(const x of marks){
     await hold('d',()=>at(1,x));await wait(420)

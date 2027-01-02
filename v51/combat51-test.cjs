@@ -56,7 +56,7 @@ const seed=C.fresh();seed.seed=344;const f=C.create(seed),hero={x:3421,y:C.M}
 for(const m of ['猎食','反击','避人']){
  const a=f.pack.find(u=>u.mood===m&&u.j>1);a.x=hero.x+104;a.y=hero.y;
  let hit=false;
- for(let j=0;j<164;j++)if(f.move(a,.02,hero,null)){hit=true;break}
+ for(let j=0;j<164;j++)if(f.move(a,.02,hero,j>19?a:null)){hit=true;break}
  if(m==='猎食')assert(hit);else assert(!hit);
  if(m==='反击')assert.equal(a.x,hero.x+104)
  if(m==='避人')assert(Math.hypot(a.x-hero.x,a.y-hero.y)>228)
@@ -71,3 +71,13 @@ assert.equal(wander.size,2)
 for(let x=100;x<C.W-100;x+=8)for(const y of [C.M,...[-1,0,1].map(j=>C.lane(x,j))])assert.deepEqual(f.local(x,y),[x,y])
 f.defeat(f.pack[23]);assert(C.valid(seed));assert(C.create(JSON.parse(JSON.stringify(seed))).pack[23].down)
 console.log('Aggression, flight, retaliation, migration, trails and defeat persistence passed.')
+const guard={x:552,y:C.M+483,ox:552,oy:C.M+483},intruder={...f.pack[4],x:961,y:guard.y,down:false,action:'追猎',mood:'猎食'}
+const candidates=[{...f.pack[0],x:881,y:guard.y},intruder]
+for(let t=0;t<32;t++){
+  assert(W.watch(guard,candidates,.02));f.move(intruder,.02,h,null)
+}
+assert(guard.x<500&&guard.dir===1&&intruder.x>1040&&!intruder.action)
+assert(!candidates[0].repel51)
+for(let t=0;t<230;t++)W.watch(guard,[],.02)
+assert(guard.x>guard.ox-20&&!guard.alert51)
+console.log('Camp sentries yield, animals withdraw from the post, ring candidates stay nearby.')

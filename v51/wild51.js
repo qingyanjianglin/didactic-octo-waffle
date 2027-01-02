@@ -46,6 +46,26 @@ const Wild51=(()=>{
    return all
  }
  // Telegraph, pursue, commit to a short lunge, then recover. No combat while reading a menu.
+ function watch(npc,pack,dt){
+  // Use sentry posts as fixed reference points even while residents back away.
+  let close=false;
+  for(const beast of pack){
+   if(beast.down||beast.x>1115||Math.hypot(beast.x-npc.ox,beast.y-npc.oy)>525)continue;
+   if(beast.j<2){
+    if(beast.x<956)npc.dir=1;
+    continue
+   }
+   close=true;
+   if(!beast.repel51)beast.repel51={x:npc.ox,y:npc.oy};
+  }
+  if(close)npc.alert51=2.2;
+  npc.alert51=Math.max(0,(npc.alert51||0)-dt);
+  if(!npc.alert51&&npc.x>=npc.ox-19)return false;
+  const goal=npc.ox-(npc.alert51?64:0);
+  npc.dir=1;npc.walk=Math.abs(goal-npc.x)>1;
+  npc.x+=Math.sign(goal-npc.x)*Math.min(Math.abs(goal-npc.x),dt*(npc.alert51?87:43));
+  return true
+ }
  function move(a,dt,h,hovered,ctx){
   const {local,position,d}=ctx;
   a.walk=false;
@@ -62,8 +82,16 @@ const Wild51=(()=>{
    if(Math.abs(nx-a.x)>.14)a.dir=nx>a.x?1:-1;
    a.x=nx;a.y=ny;a.walk=length>.03;a.cycle=(a.cycle||0)+length/[105,70,119,86,111,113,103,82][a.type]
   }
-  if(a===hovered){a.action='';return}
+  // Only a passive animal will wait while the player approaches it.
+  if(a===hovered&&a.mood==='反击'&&!a.repel51){a.action='';return}
   const away=(x,y,v)=>{let dx=a.x-x,dy=a.y-y;if(Math.hypot(dx,dy)<.1)dx=1;delta(a.x+dx*4,a.y+dy*4,v)};
+  if(a.repel51){
+   const post=a.repel51;
+   if(Math.hypot(a.x-post.x,a.y-post.y)<636){
+    a.action='';a.safe=2;away(post.x,post.y,154);return
+   }
+   a.repel51=null
+  }
   if(a.action==='冲扑'){
    a.wind-=dt;delta(a.goalX,a.goalY,472);
    if(range<57&&h.x>1160){a.action='';a.safe=8;return true}
@@ -130,5 +158,5 @@ const Wild51=(()=>{
    }
    c.restore()
  }
- return {tier,challenge,populate,move,labels,swatches,fmt,mark}
+ return {tier,challenge,populate,move,watch,labels,swatches,fmt,mark}
 })();

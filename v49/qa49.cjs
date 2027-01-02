@@ -120,7 +120,12 @@ async function play(browser,v) {
   await door('s',0);await y(721);await door('d',9);await y(353);await spar()
   await x(600,32);await door('s',0)
   await y(494);await doctor();await reply('掌柜的事');await advance();await snap('heard')
-  log('HEARD',await text('.say32'));await close()
+  log('HEARD',await text('.say32'))
+  if(v===1){
+   await reply('你替我说话了');await advance();await snap('defense')
+   log('DEFENSE',await text('.say32'));assert.match(await text('.say32'),/一篓药/)
+  }else assert.doesNotMatch(await text('.say32'),/替我找药篓/)
+  await close()
  }
  async function spar(){
   await key('f');await see('.bar49');await key('l');await snap('spar')

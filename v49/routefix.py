@@ -48,6 +48,41 @@ update('play27.js',[
   return '切磋 · '+spar+'。野外 · '+line+([156,157,158].includes(m.index)"""),
  ('满魂耗 100，附体 4 秒。','野外满魂可附体 4 秒。')
 ])
+# Dialogue is framed in screen space only. The player still stands exactly
+# where they stopped walking. Never change collision, route, save or camera.
+update('blood28.js',[
+ ('  const ducks49=[];let replyPet49=null;', '  let asideX49=0;const ducks49=[];let replyPet49=null;'),
+ ('   const companions=[];\n   if(!film&&(m.first||m.second))',"""   let offset49=0;
+   if(village&&talking&&!film&&who&&who!==hero&&!who.prop&&cast.includes(who)&&
+      Math.abs(who.y-hero.y)<75&&Math.abs(who.x-hero.x)<70){
+     const left=hero.x<=who.x?-1:1, gap=who.pet?57:68;
+     if(Math.abs(hero.x-who.x)<gap){
+      for(const sign of [left,-left]){
+       const x=who.x+sign*gap,y=hero.y;
+       if(Math.abs(x-hero.x)>82)continue;
+       const land=V.near(room,[x,y]);
+       if(Math.abs(land[0]-x)+Math.abs(land[1]-y)>3||!V.clear(room,[hero.x,y],[x,y]))continue;
+       offset49=x-hero.x;break
+      }
+     }
+   }
+   if(!talking&&moving||rest49||duel49||passing)asideX49=0;
+   else asideX49+=(offset49-asideX49)*(1-Math.exp(-dt*23));
+   if(Math.abs(asideX49)<.25)asideX49=0;
+   const companions=[];
+   if(!film&&(m.first||m.second))"""),
+ ('    const me=a===hero,x=a.x;', '    const me=a===hero,x=me?a.x+Math.round(asideX49):a.x;'),
+ ('Math.sign(a.pass38.dx):me?hero.dir:a.resident&&a.walk', 'Math.sign(a.pass38.dx):me?(talking&&asideX49&&who?(x<who.x?1:-1):hero.dir):a.resident&&a.walk'),
+ ("   const heard=!village?", """   const doctor=a.local==='doctor48',helped=doctor&&m.reed49===3;
+   const dispute=m.cause49===1?'你跟'+n+'拌了嘴':'你在'+n+'那儿'+incident49();
+   const heard=helped?'刚才有人说'+dispute+'。我跟他们讲，你还特地去河边替我找药篓。怎么闹的？':
+     doctor?'刚有人来抓药，说'+dispute+'。怎么闹的？':!village?"""),
+ ("n+'说你'+incident49()+'。这事当真？';", "dispute+'，这事当真？';"),
+ ("   const detail=defend?", """   const detail=helped?'那一篓药是给人救急的，你替我找了回来。我记着这份情，不能让人只听一面之词。':defend?"""),
+ ("   voice('咱们一起走，我也被人指指点点。'+rumorName49()+'说你'+incident49()+'，我想听你亲口讲。',[", """   voice(m.cause49===1?'路上连我也挨了几句闲话。你跟'+rumorName49()+'怎么吵起来的？我想听你亲口说。':
+      '咱们一起走，我也被人指指点点。听说你在'+rumorName49()+'那儿'+incident49()+'，我想听你亲口讲。',["""),
+ ("[defend?'你怎么跟他们说的？':'你也信了？',", "[helped?'你替我说话了？':defend?'你怎么跟他们说的？':'你也信了？',"),
+])
 p=d/'sw.js'
 if p.exists():
  sha=lambda b:hashlib.sha256(b).hexdigest()

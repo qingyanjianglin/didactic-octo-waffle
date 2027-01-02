@@ -90,6 +90,9 @@ async function play(browser,v) {
  }
  async function fishing(){
   const p=await trip()
+  const peg=await text('.hand32')
+  log('BANK action',peg,p.x,p.y,p.time)
+  assert.match(peg,v===2?/柳岸钓位/:/风汊钓位/)
   await key('e');const phase=kind=>see('canvas.river49[data-phase="'+kind+'"]',16000)
   await see('canvas.river49');await key('Space');await phase('wait')
   await sel('canvas.river49').click();assert.equal((await trip()).fish,p.fish)

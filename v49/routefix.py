@@ -83,6 +83,32 @@ update('blood28.js',[
       '咱们一起走，我也被人指指点点。听说你在'+rumorName49()+'那儿'+incident49()+'，我想听你亲口讲。',["""),
  ("[defend?'你怎么跟他们说的？':'你也信了？',", "[helped?'你替我说话了？':defend?'你怎么跟他们说的？':'你也信了？',"),
 ])
+# At the fishing pegs a passing NPC used to take the E action. Keep direct
+# clicks on the NPC available and use the same timing game for the loaned rod.
+fishingSource=(d/'blood28.js').read_text()
+start=fishingSource.index('    const hook=stage=>{')
+end=fishingSource.index('\n   }\n   case 2:',start)
+update('blood28.js',[
+ (fishingSource[start:end],"""    if(!api.atBank())return speak(m.pfish?'你上回钓的那尾鱼，我跟大伙说有船那么大。':'柳树底下水浅，等漂沉下去再收竿。',['指一指柳岸钓位',api.showBank]);
+    return speak(m.pfish?'水底又有动静。再抛一竿？':'我守了一早上，手都麻了。你来？',[m.pfish?'再钓一尾':'接过钓竿',api.shareRod]);"""),
+ ("  const api={say,done,reward:n=>", """  const api={say,done,
+    atBank:()=>village&&!room&&hero.y>=807,
+    showBank:()=>mark48('bank46'),
+    shareRod:()=>fish46(hero.x>2370?'rapid49':'bank46',true),
+    reward:n=>"""),
+ ("  function fish46(spot){", "  function fish46(spot,borrowed=false){"),
+ ("if(caught){add36('i1',caught);add36('x1',1,9);save();gameSound.effect('find')}", """if(caught){
+       add36('i1',caught);add36('x1',1,9);
+       if(borrowed&&!m.pfish){m.pfish=1;cash(3);addLog('和泥鳅一起钓到鱼，得三铢。可以去找梅婆婆炖汤。')}
+       else gameSound.effect('find');
+       save()
+      }"""),
+ ("    if(!near&&village&&!room&&hero.y>=850&&!viewing&&!talking&&!film){", """    if(village&&!room&&hero.y>=850&&!viewing&&!talking){
+      const peg=cast.find(a=>(a.local==='bank46'||a.local==='rapid49')&&dis(hero,a)<=61&&withinReach471(a));
+      if(peg)near=peg;
+    }
+    if(!near&&village&&!room&&hero.y>=850&&!viewing&&!talking&&!film){""")
+])
 p=d/'sw.js'
 if p.exists():
  sha=lambda b:hashlib.sha256(b).hexdigest()

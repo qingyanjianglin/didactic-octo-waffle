@@ -19,7 +19,7 @@ async function play(browser,v) {
  // Never modify it. Every trip, including every return trip, uses normal screen controls.
  const trip=()=>page.evaluate(()=>{
   const db=JSON.parse(localStorage.getItem('wutong-world-bell25-v49')),a=db.slots[db.active].auto,w=a.water32,m=w.mem
-  return {x:Math.round(w.x),y:Math.round(w.y),room:m.room34||0,ally:m.first,concern:m.mate49||0,skill:a.build22?.xp,food:m.food48,rumor:m.source49,bag:m.reed49,lift:m.lift49,fish:m.l36i1||0,powder:m.powder48||0,time:m.clock35}
+  return {x:Math.round(w.x),y:Math.round(w.y),room:m.room34||0,coins:a.coins,loan:m.pfish||0,ally:m.first,concern:m.mate49||0,skill:a.build22?.xp,food:m.food48,rumor:m.source49,bag:m.reed49,lift:m.lift49,fish:m.l36i1||0,powder:m.powder48||0,time:m.clock35}
  })
  const keys=async(k,ms)=>{await page.keyboard.down(k);try{await wait(ms)}finally{await page.keyboard.up(k)}}
  async function walk(axis,end,tol=15) {
@@ -57,6 +57,38 @@ async function play(browser,v) {
  async function talk(label){
   const actual=await text('.hand32');log('near',actual)
   assert.match(actual,label);await key('e');await see(menu);await advance()
+ }
+ async function borrowedRod(){
+   // The child walks up to the same stretch of shore during early morning.
+   await y(492);await x(587,10);await y(873,10)
+   const kid='.npc32[aria-label$="泥鳅"]'
+   await see(kid)
+   const spot=await text('.hand32')
+   log('BANK',spot,JSON.stringify(await trip()))
+   assert.match(spot,/柳岸钓位/);await key('e');await see('canvas.river49')
+   await close();await sel(kid).click();await see(menu);await advance()
+   await snap('rod');await reply('接过钓竿');await see('canvas.river49')
+   const current=await trip()
+   assert.equal(current.fish,0);assert.equal(current.loan,0)
+   await key('Space')
+   await see('canvas.river49[data-phase="wait"]')
+   await key('Space');assert.equal((await trip()).loan,0)
+   for(let attempt=1;attempt<=2;attempt++){
+    await key('Space')
+    await see('canvas.river49[data-phase="bite"]',15000)
+    await key('Space');await see('canvas.river49[data-phase="land"]')
+    await snap('catch'+attempt)
+    await see('canvas.river49[data-phase="ready"]')
+    const q=await trip()
+    log('LOAN catch',JSON.stringify(q))
+    assert.equal(q.fish,attempt);assert.equal(q.loan,1);assert.equal(q.coins,current.coins+3)
+   }
+   await close();await page.reload({waitUntil:'domcontentloaded'})
+   await page.locator('.titleCard .choices button').filter({hasText:'继续上次进度'}).first().click({timeout:25000})
+   await see('.world32 .bottom48',16000);await wait(520)
+   const q=await trip()
+   assert.equal(q.loan,1);assert.equal(q.fish,2);assert.equal(q.coins,current.coins+3)
+   log('BORROWED ROD AND RELOAD PASS')
  }
  async function trust(){
   // Starting from a fresh title, find the morning practice partner in the lane.
@@ -97,9 +129,9 @@ async function play(browser,v) {
  try{
   await page.goto(base,{waitUntil:'domcontentloaded',timeout:45000})
   await see('.titleCard .choices',25000)
-  await create(page,1,snap)
+  await create(page,v===4?0:1,snap)
   log('START',JSON.stringify(await trip()));await snap('square')
-  await trust()
+  if(v===4)await borrowedRod();else await trust()
   assert.equal(errors.length,0)
  }catch(e){
   log('FAIL',String(e.stack).slice(0,650))
@@ -109,5 +141,5 @@ async function play(browser,v) {
 }
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox','--disable-dev-shm-usage']})
- try{await play(browser,3)}finally{await browser.close()}
+ try{await play(browser,4);await play(browser,3)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

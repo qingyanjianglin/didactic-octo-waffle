@@ -1,172 +1,166 @@
+// Black-box desktop journey. Start on the title with an empty browser context every time.
+// No route interception, console commands, input injection in the game, or test build.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright-core'),create=require('./creator-test.cjs')
-const base='http://127.0.0.1:8449/v49/',errors=[]
+const base=process.argv[2]||'http://127.0.0.1:8449/v49/', errors=[]
 fs.mkdirSync('proof',{recursive:true})
-async function qa(browser,v){
- const page=await browser.newPage({viewport:{width:1440,height:810},locale:'zh-CN',serviceWorkers:'block'})
- page.setDefaultTimeout(5200)
- const snap=async n=>{await page.waitForTimeout(185);await page.screenshot({path:'proof/'+n+'.jpg',type:'jpeg',quality:85,timeout:4500})}
- const evalPage=(fn,args)=>page.evaluate(fn,args)
- const wait=ms=>page.waitForTimeout(ms)
- const key=k=>page.keyboard.press(k)
- const want=(fn,ms=6500)=>page.waitForFunction(fn,null,{timeout:ms})
- page.on('pageerror',e=>{if(errors.length<4)console.error('RUNTIME',e.stack);errors.push(e.message)})
- page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())})
- // Only this test browser receives the instrumentation. Production files remain untouched.
- await page.route('**/blood28.js*',async route=>{
-  const response=await route.fetch(),s=await response.text()
-  const marker='frame(performance.now());if(Array.isArray(story37))'
-  assert(s.includes(marker))
-  await route.fulfill({response,body:s.replace(marker,`window.probe={hero,room,m,get list(){return cast},get near(){return near?.local||near?.name},get now(){return clock},get rest(){return rest49},get xp(){return state.build22?.xp||0},get duel(){return duel49},get walk(){return V},get fish(){return count36(1)},get status(){return {x:hero.x,y:hero.y,room,viewing,talking,near:this.near,duel:!!duel49,qi:m.qi48,clock}},place(r,x,y){if(room===r){hero.x=x;hero.y=y;return} q.mem.room34=r;q.x=x;q.y=y;enter()}};`+marker)})
+async function play(browser,v) {
+ const page=await browser.newPage({viewport:{width:1440,height:810},locale:'zh-CN'})
+ const log=(...args)=>console.log('P'+v,...args)
+ const wait=ms=>page.waitForTimeout(ms),key=k=>page.keyboard.press(k),sel=x=>page.locator(x).first()
+ const see=async(s,t=5400)=>sel(s).waitFor({state:'visible',timeout:t})
+ const text=async s=>await sel(s).isVisible()?await sel(s).innerText():''
+ const snap=async n=>{await wait(165);if(v===0||!n.startsWith('draft-'))await page.screenshot({path:'proof/'+v+'-'+n+'.jpg',type:'jpeg',quality:81,timeout:6500})}
+ const menu='.answers32:visible',step='.answers32:visible button',audio=new Set()
+ page.setDefaultTimeout(5600)
+ page.on('pageerror',e=>{console.log('RUNTIME',e.message);errors.push(e.message)})
+ page.on('response',r=>{let f=new URL(r.url()).pathname.split('/').pop();if(r.status()>=400&&f!=='favicon.ico')log('HTTP',r.status(),f);if(r.ok()&&/\.mp3$/.test(f))audio.add(f)})
+ // The browser's own automatic save is a read-only odometer after keys are released.
+ // Never modify it. Every trip, including every return trip, uses normal screen controls.
+ const trip=()=>page.evaluate(()=>{
+  const db=JSON.parse(localStorage.getItem('wutong-world-bell25-v49')),a=db.slots[db.active].auto,w=a.water32,m=w.mem
+  return {x:Math.round(w.x),y:Math.round(w.y),room:m.room34||0,skill:a.build22?.xp,food:m.food48,rumor:m.source49,bag:m.reed49,lift:m.lift49,fish:m.l36i1||0,powder:m.powder48||0,time:m.clock35}
  })
- const nearby=async (r,x,y)=>{await evalPage(([a,b,c])=>probe.place(a,b,c),[r,x,y]);await wait(400)}
- async function advance(){
-   const more=page.locator('.answers32:visible button').filter({hasText:/^继续\s*›/})
-   for(let j=0;j<10&&await more.count();j++){await more.first().click();await wait(80)}
+ const keys=async(k,ms)=>{await page.keyboard.down(k);try{await wait(ms)}finally{await page.keyboard.up(k)}}
+ async function walk(axis,end,tol=15) {
+  let p=await trip(),speed=.298
+  for(let i=0;i<13;i++){
+   const delta=end-p[axis]
+   if(Math.abs(delta)<=tol)return p
+   const dir=(axis==='x'?'ad':'ws')[delta>0?1:0],len=Math.min(1500,Math.max(48,Math.round((Math.abs(delta)-4)/speed)))
+   await keys(dir,len);await wait(240)
+   const now=await trip()
+   assert.equal(now.room,p.room,'unexpected door from '+JSON.stringify(p))
+   const moved=Math.abs(now[axis]-p[axis])
+   if(moved<2&&i>2)throw Error('stuck walking '+dir+' to '+end+' at '+JSON.stringify(now))
+   if(moved>18)speed=Math.min(.335,Math.max(.075,moved/len))
+   p=now
+  }
+  throw Error('missed '+axis+' '+end+' '+JSON.stringify(p))
  }
- async function answer(label){await advance();await page.locator('.answers32:visible button').filter({hasText:label}).first().click()}
- const info=()=>evalPage(()=>probe.status)
- try{
-  await page.goto(base)
-  console.log('TITLE',await page.title())
-  if(v===0)await snap('title')
-  await create(page,v===2?0:v,v===2?async()=>{}:snap)
-  await wait(450)
-  console.log('OPEN',v,await info())
-  if(!v){
-   await snap('plaza')
-   await page.setViewportSize({width:852,height:393})
-   await snap('touch-landscape')
-   await page.setViewportSize({width:1440,height:810});await wait(230)
-   await page.locator('.world32 .right48 [aria-label="武魂"]').click()
-   await snap('soul')
-   await key('Escape')
-   assert(!(await info()).viewing)
-   await page.locator('.world32 .right48 [aria-label="背包"]').click()
-   assert((await info()).viewing)
-   await key('Escape')
-   await page.locator('.world32 .quest48').first().click()
-   assert((await info()).viewing)
-   await key('Escape')
-   console.log('MENU OK')
-   const x=(await info()).x
-   await page.keyboard.down('a')
-   try{await want(()=>probe.hero.x<1896)}finally{await page.keyboard.up('a')}
-   await wait(200);assert((await info()).x<x);console.log('WALK',await info())
-   await key('e');await want(()=>probe.status.talking)
-   await snap('doctor')
-   await key('ArrowDown');await key('Enter');await wait(180)
-   console.log('TALK',await info(),await page.locator('.say32').textContent())
-   if((await info()).talking)await key('Escape')
-   const xp=await evalPage(()=>probe.xp)
-   await page.keyboard.down('m');try{await want(()=>!!probe.rest)}finally{await page.keyboard.up('m')}
-   await want(()=>probe.rest?.count>0,12000);await snap('meditate')
-   assert((await evalPage(()=>probe.xp))>xp);await key('Escape')
-   await want(()=>!probe.rest)
-   console.log('MEDITATION OK',await info())
-   const path=await evalPage(()=>[[1964,538,2880,880],[826,820,2200,872],[1964,538,2940,492]].map(([x,y,u,v])=>probe.walk.route(0,[x,y],[u,v])))
-   console.log('ROUTES',JSON.stringify(path));assert(path.every(q=>q?.length>1))
-   await page.locator('.world32 .place32').first().click();await snap('map')
-   await key('Escape')
-  }
+ const x=(n,t)=>walk('x',n,t),y=(n,t)=>walk('y',n,t)
+ async function door(dir,r){
+  const before=await trip()
+  await page.keyboard.down(dir)
+  try{await see('.world32.passing36',3100)}finally{await page.keyboard.up(dir)}
+  await page.waitForFunction(n=>{const d=JSON.parse(localStorage.getItem('wutong-world-bell25-v49'));return (d.slots[d.active].auto.water32.mem.room34||0)===n&&!!document.querySelector('.world32:not(.passing36) .hand32')},r,{timeout:8200})
+  await wait(330);const p=await trip()
+  log('door',before.room,dir,'->',p.room,p.x,p.y,await text('.place32'))
+ }
+ async function advance(){
+  await wait(115)
+  const more=page.locator(step).filter({hasText:/^继续\s*›/})
+  for(let j=0;j<12&&await more.count();j++){await more.first().click();await wait(90)}
+ }
+ async function reply(q){await advance();await page.locator(step).filter({hasText:q}).first().click();await wait(120)}
+ async function close(){await key('Escape');await wait(175)}
+ async function talk(label){
+  const actual=await text('.hand32');log('near',actual)
+  assert.match(actual,label);await key('e');await see(menu);await advance()
+ }
+ async function doctor(){
+  await x(1840);await y(538);await talk(/桑大夫/)
+ }
+ async function basket(){
+  await doctor();await reply('河边丢了东西');await reply('标出横木');await wait(210)
+  await key('g');await see('.atlas46');await snap('route');await close()
+  await y(505);await x(2416);await y(872,10);await x(2210);await talk(/药篓|横木/)
+  await snap('log')
   if(v===2){
-   async function toward(k,test){
-    await page.keyboard.down(k)
-    try{await want(test,10000)}finally{await page.keyboard.up(k)}
-    await wait(260)
+   await reply('绕岸到下游捡')
+   await x(2880);await snap('reeds');await talk(/芦苇滩/);await reply('弯腰捡起')
+  }else await reply(v?'搬开横木':'蓝银草')
+  await snap('pull');await advance();await reply('送回桑大夫那里')
+  assert.equal((await trip()).lift,v+1)
+  await x(2510)
+  if(v!==2)await fishing()
+  await x(2416);await y(502);await doctor()
+  const p=await trip()
+  await reply('归还药篓');await advance();await snap('return')
+  log('returned basket',await text('.say32'));await close()
+  let q=await trip();assert.equal(q.bag,3);assert.equal(q.powder,p.powder+1)
+  log('BASKET COMPLETE',v+1,q.x,q.y,q.powder)
+ }
+ async function fishing(){
+  const p=await trip()
+  await key('e');const phase=kind=>see('canvas.river49[data-phase="'+kind+'"]',16000)
+  await see('canvas.river49');await key('Space');await phase('wait')
+  await sel('canvas.river49').click();assert.equal((await trip()).fish,p.fish)
+  await sel('canvas.river49').click();await phase('wait');await snap('float')
+  await phase('bite');await key('Space');await phase('land');await snap('fish')
+  await close();assert.equal((await trip()).fish,p.fish+1);log('FISH early miss, then catch',p.x,p.y)
+ }
+ async function pet(name,option,n) {
+  const target=sel('.npc32[aria-label$="'+name+'"]')
+  await target.click();await see(menu);await reply(option);await advance();await snap(n)
+  log('PET',name,await text('.say32'));await close()
+ }
+ async function west(){
+  await y(498);await x(1155)
+  await pet('芦花鸡','轻抚羽毛','hen')
+  await x(670);await pet('黄牛','摸摸牛头','ox')
+  await x(569);await pet('橘猫','挠挠下巴','cat')
+  await y(493);await x(1111);await door('w',7);await y(369)
+  await talk(/万掌柜/);await snap('counter')
+  await reply('窗边');await advance();log('conversation',await text('.say32'));await close()
+  await talk(/万掌柜/);log('memory',await text(menu));assert((await text(menu)).includes('等的人'))
+  await reply('往来');await page.getByRole('button',{name:/出言挑衅/}).first().click()
+  await advance();await page.getByRole('button',{name:/继续挑衅/}).first().click()
+  await wait(200);await snap('quarrel');await close();assert.equal((await trip()).rumor,7)
+  await door('s',0);await y(721);await door('d',9);await y(353);await spar()
+  await x(600,32);await door('s',0)
+  await y(494);await doctor();await reply('掌柜的事');await advance();await snap('heard')
+  log('HEARD',await text('.say32'));await close()
+ }
+ async function spar(){
+  await key('f');await see('.bar49');await key('l');await snap('spar')
+  log('DUEL started',await text('.readout49'))
+  for(let j=0;j<62&&await sel('.bar49').isVisible();j++){
+   let title=await text('.readout49 strong')
+   if(title.includes('接招')){await wait(290);await key('i');await wait(260)}
+   else{await key(j===7?'k':j%19===0?'l':'j');await wait(243)}
+  }
+  await see(menu);await advance();await snap('coach')
+  log('DUEL feedback',await text('.say32'));assert.equal((await trip()).room,9)
+  await reply('接着聊');await advance();await see(menu);await close()
+ }
+ async function meditate(){
+  const p=await trip();await keys('m',735);await see('.bar49')
+  await page.locator('.readout49').filter({hasText:'战技经验 +1'}).waitFor({timeout:10500})
+  await snap('meditate');await close();await sel('.bar49').waitFor({state:'detached'});await wait(260)
+  const q=await trip();log('MEDITATE',JSON.stringify([p,q]))
+  assert(q.skill>(p.skill||0)&&q.food<p.food&&q.time>p.time)
+ }
+ try{
+  await page.goto(base,{waitUntil:'domcontentloaded',timeout:45000})
+  await see('.titleCard .choices',25000)
+  await create(page,v===2?0:v,snap)
+  log('START',JSON.stringify(await trip()));await snap('square')
+  if(v!==2){
+   for(const [k,panel] of [['b','.life36'],['g','.atlas46'],['c','.profile46']]){
+    await key(k);await see(panel);await close();await see('.bottom48')
    }
-   await toward('d',()=>probe.hero.x>2402)
-   await toward('s',()=>probe.hero.y>856)
-   await toward('a',()=>probe.hero.x<2235)
-   console.log('BANK WALK',await info())
-   await key('e');await answer('绕岸到下游捡')
-   await toward('d',()=>probe.hero.x>2855)
-   await snap('reeds');await key('e')
-   await answer('弯腰捡起')
-   assert.equal(await evalPage(()=>probe.m.lift49),3)
-   await key('Escape')
-   await key('g');await page.locator('.atlas46').waitFor();await key('Escape')
-   await key('c');await page.locator('.profile46').waitFor();await key('Escape')
-   await key('b');await want(()=>probe.status.viewing);await key('Escape')
-   await page.reload()
-   await page.locator('.titleCard .choices button').filter({hasText:'继续上次进度'}).first().click()
-   await want(()=>window.probe?.m.lift49===3)
-   assert.equal(await evalPage(()=>probe.m.reed49),2)
-   console.log('RIVER WALK & SAVE OK',await info())
-   return
+   await sel('.right48 [aria-label="武魂"]').click();await snap('soul');await close()
+   await sel('.quest48').click();await see('.life36');await close()
+   await meditate()
   }
-  await nearby(0,2210,871);await key('e')
-  await advance();await snap('basket-'+v)
-  await answer(v?'搬开横木':'蓝银草')
-  assert.equal(await evalPage(()=>probe.m.lift49),v?2:1)
-  await wait(205);await snap('lift-'+v);await wait(550)
-  await key('Escape')
-  await nearby(0,1830,543);await key('e')
-  await answer('归还药篓')
-  assert.equal(await evalPage(()=>probe.m.reed49),3)
-  await key('Escape')
-  console.log('BASKET OK',v)
-  if(!v){
-   await nearby(0,2510,874)
-   await snap('rice')
-   await key('e')
-   await page.waitForSelector('canvas.river49')
-   const fish=await evalPage(()=>probe.fish)
-   const phase=kind=>page.locator('canvas.river49[data-phase="'+kind+'"]').waitFor({timeout:13000})
-   await key('Space');await phase('wait')
-   await page.locator('canvas.river49').click()
-   assert.equal(await evalPage(()=>probe.fish),fish)
-   await page.locator('canvas.river49').click()
-   await phase('wait');await snap('waiting')
-   await phase('bite');await key('Space');await phase('land')
-   await snap('land')
-   assert((await evalPage(()=>probe.fish))>fish)
-   await key('Escape');console.log('FISH OK',await info())
-  }
-  await nearby(9,620,353)
-  console.log('HALL',await info())
-  await key('f');await want(()=>!!probe.duel)
-  await key('l')
-  await wait(100);await snap('spar-'+v)
-  const res=await evalPage(()=>({casts:probe.duel.casts,hits:probe.duel.hits,skill:probe.duel.soul.skill,damage:probe.duel.damage,qi:probe.m.qi48}))
-  assert.equal(res.casts,1);console.log('DUEL',v,res)
-  await want(()=>probe.duel?.aim>0&&probe.duel.aim<.29,9500);await key('i');await wait(380)
-  await key('j');await wait(460);await key('k');await wait(410)
-  for(let j=0;j<17&&await evalPage(()=>!!probe.duel);j++){
-    let action=await evalPage(()=>probe.duel?.aim>0&&probe.duel.aim<.29?'i':probe.duel&&!probe.duel.skill?'l':'j')
-    await key(action);await wait(325)
-  }
-  if(await evalPage(()=>!!probe.duel))await key('Escape')
-  await want(()=>probe.status.talking);await snap('after-'+v)
-  assert.equal((await info()).room,9)
-  console.log('SAME ROOM',await info(),await page.locator('.say32').textContent())
-  await answer('接着聊');assert((await info()).talking);await key('Escape')
-  if(!v){
-   await nearby(7,586,510)
-   let n=await evalPage(()=>{const a=probe.list.find(a=>a.resident&&a.i===6);return a&&[a.x,a.y]})
-   if(n){await nearby(7,n[0],n[1]+36);await key('e');await wait(240);await advance();await snap('inn')
-    console.log('INN',await info(),await page.locator('.answers32').innerText())
-    await answer('往来')
-    await page.getByRole('button',{name:/出言挑衅/}).first().click()
-    await advance();await page.getByRole('button',{name:/继续挑衅/}).first().click()
-    await wait(230);await snap('rumor')
-    console.log('REPUTATION',await evalPage(()=>({source:probe.m.source49,reach:probe.m.reach49})))
-    assert(await evalPage(()=>probe.m.source49===7));await key('Escape')
-    await nearby(0,1837,549);await key('e');await wait(180);await snap('heard')
-    console.log('HEARD',await page.locator('.answers32').textContent())
-    await answer('掌柜的事');await advance();await snap('village-gossip')
-    await key('Escape')
-   }
-  }
-  assert(await evalPage(()=>!!localStorage.getItem('wutong-world-bell25-v49')))
-  console.log('FINISH',v,await info())
+  if(!v)await west()
+  await basket()
+  if(v===1)await west()
+  const old=await trip();await page.reload({waitUntil:'domcontentloaded'})
+  await page.locator('.titleCard .choices button').filter({hasText:'继续上次进度'}).first().click({timeout:25000})
+  await see('.world32 .bottom48',16000);await wait(550)
+  const q=await trip();assert.equal(q.lift,v+1);assert.equal(q.bag,3);assert.equal(q.powder,old.powder)
+  assert(Math.abs(q.x-old.x)<6&&Math.abs(q.y-old.y)<6)
+  if(v!==2)assert.equal(q.rumor,7)
+  log('WALK AND RELOAD PASS',JSON.stringify(q))
  }catch(e){
-  console.log('FAIL',v,String(e.stack).slice(0,1450))
-  console.log('VISIBLE',await evalPage(()=>[document.body.dataset.mode,window.probe?.status,document.body.innerText.slice(0,520)]).catch(()=>null))
-  await snap('failure-'+v).catch(()=>{});errors.push(String(e))
- }finally{await page.close()}
+  log('FAIL',String(e.stack).slice(0,650))
+  log('SCREEN',await trip().catch(()=>null),(await page.locator('body').innerText().catch(()=>'' )).slice(0,430))
+  await snap('failed').catch(()=>{});errors.push(String(e))
+ }finally{log('AUDIO',[...audio].join(','));await page.close()}
 }
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox','--disable-dev-shm-usage']})
- try{await Promise.all([qa(browser,0),qa(browser,1)]);await qa(browser,2)}finally{await browser.close()}
- assert.equal(errors.length,0,errors.slice(0,4).join('\n'));console.log('V49 PASS')
+ try{await Promise.all([play(browser,0),play(browser,1)]);await play(browser,2)}finally{await browser.close()}
+ assert.equal(errors.length,0,errors.slice(0,3).join('\n'));console.log('V49 PASS')
 })().catch(e=>{console.error(e);process.exitCode=1})

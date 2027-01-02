@@ -192,8 +192,8 @@ jobs:
           test "$(find public/v49 -name '*.m4a' | wc -l)" -eq 0
           npm install --prefix release49/v49 --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
           if [ -z "$(fc-list :lang=zh)" ]; then sudo apt-get -qq install -y fonts-wqy-zenhei || true; fi
-      - name: Play two V49 characters in desktop Chrome
-        timeout-minutes: 4
+      - name: Walk from creation through the village in desktop Chrome
+        timeout-minutes: 7
         run: |
           python3 -m http.server 8449 --bind 127.0.0.1 --directory public > /dev/null 2>&1 &
           node release49/v49/qa49.cjs
@@ -230,4 +230,3 @@ jobs:
             echo "Public check passed for $url"
           done
           echo "[Play Wutong V49]($game)" >> "$GITHUB_STEP_SUMMARY"
-

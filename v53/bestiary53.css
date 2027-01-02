@@ -1,0 +1,32 @@
+.world32 .cover32 .board32.life36.hunt52.codex53{
+ width:min(94cqw,66em); max-height:94cqh; display:flex;flex-direction:column;overflow:auto;
+ background:linear-gradient(135deg,#243f35,#0e2423 66%,#193532);padding:.65em .95em;color:#f9e5b9;
+}
+.world32 .life36.codex53 .lifeHead36{position:static;background:transparent}
+.world32 .life36.codex53 .index53{display:flex;flex-wrap:wrap;gap:.34em;align-items:center;margin:.48em 0 .65em}
+.world32 .life36.codex53 .index53 button{padding:.25em .52em;min-height:1.9em;background:#192d27;border:1px solid #8b825c;border-radius:2px;color:#ffeac7;line-height:1.1}
+.world32 .life36.codex53 .index53 button[aria-pressed=true]{color:#362415;background:#edc889}
+.world32 .life36.codex53:not(.plate53) .lifeGrid36{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.56em;grid-auto-rows:max-content;align-content:start;overflow:auto;min-height:0;flex:1 1 auto}
+.world32 .cover32 .board32.life36.codex53 .lifeGrid36 button[data-species]{
+ display:block;min-height:0;position:relative;text-align:center;white-space:normal;padding:.38em .2em;
+ background:radial-gradient(ellipse at 45% 18%,#6882614a,#12262382);border:1px solid #a89b6966;color:#fff1ce;
+}
+.world32 .cover32 .board32.life36.codex53 .lifeGrid36 button[data-species].gold36{border:1px solid #ebc27d;background-color:#825c2a53;color:#ffdc8a}
+.world32 .life36.codex53 canvas{display:block;position:static;width:auto;height:min(16cqh,8.2em);max-width:100%;margin:.1em auto;object-fit:contain}
+.world32 .cover32 .board32.life36.codex53 .lifeGrid36 button[data-species] small{display:block;line-height:1.32;white-space:pre-line;color:#d5dabb}
+.world32 .codex53.plate53 section{display:grid;grid-template-columns:49% 1fr;gap:1.3em;margin:.5em 0 .8em;align-items:center}
+.world32 .codex53.plate53 section>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:.42em}
+.world32 .codex53.plate53 figure{text-align:center;margin:0;background:#364d3f7d;border:1px solid #9f94585e;padding:.2em .1em}
+.world32 .codex53.plate53 figcaption{color:#e3c483;font-size:.85em}
+.world32 .codex53.plate53 section strong{color:#ffe197;font-weight:700}
+.world32 .codex53.plate53 section p{margin:.25em 0 .8em;color:#f3eada;line-height:1.47}
+.world32 .codex53.plate53 .lifeGrid36{flex-shrink:0}
+.world32 .codex53.plate53 .lifeGrid36 button{text-align:center}
+@media(max-height:480px){
+ .world32 .cover32 .board32.life36.codex53{font-size:13px}
+ .world32 .life36.codex53 .index53{gap:.22em}
+ .world32 .life36.codex53 .index53 button{font-size:13px;padding:.17em .41em}
+ .world32 .life36.codex53 canvas{height:min(14cqh,5.3em)}
+ .world32 .codex53.plate53 canvas{height:19cqh}
+ .world32 .life36.codex53.plate53 section p{margin:.08em 0 .5em}
+}

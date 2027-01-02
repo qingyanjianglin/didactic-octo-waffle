@@ -70,7 +70,7 @@ async function play(browser,v) {
    }else{await key(j%18===0?'l':'j');await wait(244)}
   }
   await see(menu);await advance();log('RIVAL',await text('.say32'));await close()
-  const crew=async()=>{await page.getByRole('button',{name:'同行',exact:true}).click();await see('.board32.crew')}
+  const crew=async()=>{await page.locator('.nav32 button').filter({hasText:'同行'}).click();await see('.board32.crew')}
   await crew()
   await page.locator('.board32.crew button').filter({hasText:'陆骁'}).first().click()
   await snap('recruit')
@@ -80,7 +80,7 @@ async function play(browser,v) {
   await page.getByRole('button',{name:/出言挑衅/}).first().click()
   await advance();await page.getByRole('button',{name:/继续挑衅/}).first().click()
   await wait(200);await close();await door('s',0)
-  assert.equal((await trip()).concern,1);await crew();await snap('worried')
+  assert.equal((await trip()).concern,1);await see('.nav32 button.ask49');await crew();await snap('worried')
   await page.locator('.board32.crew button').filter({hasText:'想私下问你几句'}).first().click()
   await advance();await snap('worry');log('COMPANION',await text('.say32'))
   await reply('赔个不是');await advance();await snap('trust')

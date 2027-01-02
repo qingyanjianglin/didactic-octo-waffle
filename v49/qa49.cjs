@@ -1,6 +1,7 @@
 // Black-box desktop journey. Start on the title with an empty browser context every time.
 // No route interception, console commands, input injection in the game, or test build.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright-core'),create=require('./creator-test.cjs')
+const audible=new Set()
 const base=process.argv[2]||'http://127.0.0.1:8449/v49/', errors=[]
 fs.mkdirSync('proof',{recursive:true})
 async function play(browser,v) {
@@ -11,7 +12,14 @@ async function play(browser,v) {
  const text=async s=>await sel(s).isVisible()?await sel(s).innerText():''
  const snap=async n=>{await wait(165);if(v===0||!n.startsWith('draft-'))await page.screenshot({path:'proof/'+v+'-'+n+'.jpg',type:'jpeg',quality:81,timeout:6500})}
  const menu='.answers32:visible',step='.answers32:visible button',audio=new Set()
- page.setDefaultTimeout(5600)
+ // Observe audio only in the test of the release candidate. No hooks on the live site.
+ if(!process.argv[2]){
+  await page.addInitScript(require('./hear49.cjs'))
+  page.on('console',m=>{if(m.text().startsWith('ANIMAL PLAY ')){
+    log(m.text());audible.add(m.text().split(' ')[2])
+  }})
+ }
+ page.setDefaultTimeout(6500)
  page.on('pageerror',e=>{console.log('RUNTIME',e.message);errors.push(e.message)})
  page.on('response',r=>{let f=new URL(r.url()).pathname.split('/').pop();if(r.status()>=400&&f!=='favicon.ico')log('HTTP',r.status(),f);if(r.ok()&&/\.mp3$/.test(f))audio.add(f)})
  // The browser's own automatic save is a read-only odometer after keys are released.
@@ -93,11 +101,12 @@ async function play(browser,v) {
   const target=sel('.npc32[aria-label$="'+name+'"]')
   if((await text('.hand32')).includes(name))await key('e')
   else await target.click()
-  await see(menu);await reply(option);await advance();await snap(n)
+  await see(menu);await reply(option);await advance();await snap(n);await wait(n==='hen'?3780:900)
   log('PET',name,await text('.say32'));await close()
  }
  async function west(){
-  await y(498);await x(1155)
+  await y(498);await x(1436);await pet('阿黄','轻轻唤它','dog')
+  await x(1155)
   await pet('芦花鸡','轻抚羽毛','hen')
   await x(670);await pet('黄牛','摸摸牛头','ox')
   await x(569);await y(458);await pet('橘猫','挠挠下巴','cat')
@@ -138,13 +147,17 @@ async function play(browser,v) {
   await create(page,v===2?0:v,snap)
   log('START',JSON.stringify(await trip()));await snap('square')
   if(v!==2){
-   for(const [k,panel] of [['b','.life36'],['g','.atlas46'],['c','.profile46']]){
-    await key(k);await see(panel);await close();await see('.bottom48')
+   for(const [k,panel] of [['b','.life36'],['g','.atlas46'],['c','.profile46'],['t','.loom29'],['n','.arts49'],['r','.moves49']]){
+    await key(k);await see(panel);if(v===0)await snap('panel-'+k);await close();await see('.world32 .bottom48');log('ESC',k)
    }
    await sel('.right48 [aria-label="武魂"]').click();await snap('soul');await close()
    await sel('.quest48').click();await see('.life36');await close()
    await x(2010);await y(445);await talk(/村长/);await reply('武馆怎么走');await advance();await snap('chief')
    await reply('标记木人桩');await y(510);await meditate()
+  }
+  if(v===2){
+   await y(491);await x(589);await y(874,9);await wait(2800);await snap('ducks')
+   await fishing();await y(487);await x(1840)
   }
   if(!v)await west()
   await basket()
@@ -165,5 +178,10 @@ async function play(browser,v) {
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox','--disable-dev-shm-usage']})
  try{await Promise.all([play(browser,0),play(browser,1)]);await play(browser,2)}finally{await browser.close()}
+ if(!process.argv[2]){
+  console.log('Audible files',Array.from(audible).sort().join(','))
+  for(const animal of ['hen','cat','dog','cow','duck','flap'])
+    if(!Array.from(audible).some(s=>s.includes('-'+animal)))errors.push('no audio from '+animal)
+ }
  assert.equal(errors.length,0,errors.slice(0,3).join('\n'));console.log('V49 PASS')
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -14,7 +14,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 19
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -187,8 +187,11 @@ jobs:
           set -euo pipefail
           cp -a public/v48.3 public/v49
           python3 release49/v49/build.py public/v49
+          cp release49/v49/sounds/fauna49-{cat,dog,cow,duck,bird4,bird5,flap}.mp3 public/v49/
+          python3 release49/v49/fauna_patch.py public/v49
+          python3 release49/v49/routefix.py public/v49
           grep -Fq 'V49</title>' public/v49/index.html
-          test "$(find public/v49 -name '*.mp3' | wc -l)" -eq 21
+          test "$(find public/v49 -name '*.mp3' | wc -l)" -eq 28
           test "$(find public/v49 -name '*.m4a' | wc -l)" -eq 0
           npm install --prefix release49/v49 --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
           if [ -z "$(fc-list :lang=zh)" ]; then sudo apt-get -qq install -y fonts-wqy-zenhei || true; fi
@@ -222,7 +225,7 @@ jobs:
           set -euo pipefail
           game="${SITE%/}/v49/"
           test "$game" = "https://qingyanjianglin.github.io/didactic-octo-waffle/v49/"
-          for path in index.html field-gorge.webp play27.js blood28.js style27.css sw.js weather45.js env45-rumble.mp3 env45-thunder47.mp3 field48.css create45.css map46.css village35.webp homes35.webp farm35.webp rooms35.webp env45-bird0.mp3 env45-hen0.mp3 env45-rain.mp3 voice47-{01..10}.mp3; do
+          for path in index.html field-gorge.webp play27.js blood28.js style27.css sw.js weather45.js env45-rumble.mp3 env45-thunder47.mp3 field48.css create45.css map46.css village35.webp homes35.webp farm35.webp rooms35.webp env45-bird0.mp3 env45-hen0.mp3 env45-hen1.mp3 fauna49-{cat,dog,cow,duck,bird4,bird5,flap}.mp3 env45-rain.mp3 voice47-{01..10}.mp3; do
             url="$game$path"
             if [ "$path" = index.html ]; then url="$game"; fi
             curl --silent --show-error --fail --retry 5 --retry-all-errors --retry-delay 4 --max-time 20 "$url" -o check-file
@@ -230,3 +233,17 @@ jobs:
             echo "Public check passed for $url"
           done
           echo "[Play Wutong V49]($game)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Play the anonymous public release from a fresh browser
+        timeout-minutes: 7
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          node release49/v49/qa49.cjs "${SITE%/}/v49/"
+      - name: Keep the live test screenshots
+        if: steps.deployment.outcome == 'success' && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-v49-${{ github.run_attempt }}
+          path: proof
+          retention-days: 2

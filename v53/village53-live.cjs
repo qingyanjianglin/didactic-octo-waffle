@@ -31,7 +31,7 @@ assert.equal(base,'http://127.0.0.1:8450/v53/')
   await p.goto(base,{waitUntil:'domcontentloaded'})
   await title('开始旅程');await play('book')
   await p.locator('.atlas49 input').fill('蓝银草')
-  for(const k of ['soul/plain29-16','confirm','tab/2','path/2','tab/7','filter/7','gift/60','start'])await play(k)
+  for(const k of ['soul/plain29-16','confirm','age/18','age/6','tab/2','path/2','tab/7','filter/7','gift/60','start'])await play(k)
   await ready()
   await p.waitForFunction(k=>{const db=JSON.parse(localStorage.getItem(k));return !!db?.slots[db.active]?.auto?.water32},key)
   const clone=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
@@ -88,6 +88,47 @@ assert.equal(base,'http://127.0.0.1:8450/v53/')
   await back();await click(/^交易与兵器/);await click(/^兵器囊/)
   assert.match(await panel().innerText(),/兵器 · 流霞双刀/)
   await snap('resumed');assert.deepEqual(issues,[])
+  // The original starting ages stopped at eleven. Verify the route to adulthood
+  // from an existing character, and that a reload preserves the sect.
+  await p.reload({waitUntil:'domcontentloaded'});await title('继续上次进度');await ready()
+  await p.locator('.locator35').click()
+  const choose=t=>p.locator('button:visible').filter({hasText:t}).first().click()
+  await choose('三派接引 · 百工名册')
+  await snap('roster')
+  await choose('随百工游学')
+  await choose('游学至十八岁')
+  await p.waitForFunction(k=>{
+   const db=JSON.parse(localStorage.getItem(k)),s=db.slots[db.active].auto
+   return 6+Math.floor((s.day-1+s.years.offset)/12)===18
+  },key)
+  await p.reload({waitUntil:'domcontentloaded'});await title('继续上次进度');await ready()
+  assert.equal((await read()).sect,1)
+  await p.locator('.locator35').click();await choose('三派接引 · 百工名册')
+  await p.locator('.lifeHead36').filter({hasText:'18 岁'}).waitFor()
+  await snap('adult');assert.deepEqual(issues,[])
+  const adult=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+  Object.assign(adult.slots[adult.active].auto.water32,{x:567,y:694})
+  await p.close();p=await newProfile()
+  await p.addInitScript(([url,k,data])=>{
+    if(window===top&&location.href===url&&localStorage.getItem(k)===null)localStorage.setItem(k,data)
+  },[base,key,JSON.stringify(adult)])
+  await p.goto(base,{waitUntil:'domcontentloaded'})
+  await title('继续上次进度');await ready()
+  const bonds=()=>p.evaluate(k=>{const d=JSON.parse(localStorage.getItem(k));return d.slots[d.active].auto.vill53},key)
+  for(let shifts=1;shifts<=3;shifts++){
+   await post('阮滟').click();await ans(/^替我捎/)
+   assert.equal((await bonds()).bond[4],shifts)
+   if(shifts<3){
+    await p.locator('.locator35').click();await p.locator('.time35').first().click()
+    await p.locator('.board32.village .cap32 button').click()
+   }
+  }
+  await post('阮滟').click();await ans(/^我心里/);await snap('partner')
+  await ans(/^我愿意/);await ans(/^我先走/)
+  await p.reload({waitUntil:'domcontentloaded'});await title('继续上次进度');await ready()
+  assert.equal((await bonds()).partner,4)
+  assert.deepEqual(issues,[])
+  console.log('Adulthood, three shifts spent together and mutual relationship confirmed after reload.')
   console.log('Village53 Chrome PASS. Joined, accepted, bid against rivals, won, equipped and reloaded.',await read())
  }catch(e){
   await snap('failure').catch(()=>{})

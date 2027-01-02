@@ -31,13 +31,27 @@ edit('  function life(dt){',(src/'village53-field.js').read_text()+'  function l
 edit("    label('查地点 · 点选只标记方向');", """    btn(grid,'三派接引 · 百工名册',()=>book53(),'at32');
     label('查地点 · 点选只标记方向');""")
 edit(' function contacts36(){',""" function book53(){
-   const p=page36('百工名册','点名字标记位置。每个时辰可与同一人共事一次。');
+   const age=years.age();
+   const p=page36('百工名册　·　'+age+' 岁','点名字标记位置。每个时辰可与同一人共事一次。');
+   if(age<18)p.add('随百工游学',()=>{
+    const panel=page36('随百工游学','跟车队出村，沿途到各地的工坊学艺。每年过去 12 个游戏日，限时的差事和拍卖可能错过。修为与魂环保持原样。',book53);
+    for(const span of new Set([1,18-age]))panel.add(span===1?'游学一年':'游学至十八岁',()=>{
+     if(years.age()!==age)return book53();
+     const days=span*12;
+     advance(days);day36=m.day36=(day36+days)%300;
+     m.guest36=m.hosted36=0;
+     const text='车队回到了乌桐村。你已满 '+years.age()+' 岁。';
+     log33(text);result51(text)
+    },'经过 '+(span*12)+' 日　·　归来时 '+(age+span)+' 岁');
+    panel.add('再留些时日',book53)
+   },'跟车队外出学艺，可选择游学到十八岁。')
    posts53(p.grid)
  }
  function contacts36(){""")
 edit("   p.add('街坊小事',folkJournal41);","   p.add('街坊小事',folkJournal41);p.add('三派接引 · 百工名册',book53);")
 blood=s
 s=(dest/'play27.js').read_text()
+edit("const ages=[6,7,8,9,10,11].map","const ages=[6,7,8,9,10,11,18].map")
 edit('function validSave(p,e){','function validSave(p,e){\n  if(p?.vill53!==undefined&&!Village53.valid(p.vill53))return false;')
 splice("   [1,2,3].forEach(i=>opts.push(['拜入'", "   opts.push(['自创乌桐宗", """   [1,2,3].forEach(i=>opts.push(['寻访'+factions[i]+' · '+perks[i],()=>dialog('接引人 · '+['','顾炽','闻照','白芷秋'][i],'回村打开「找人」里的「百工名册」，当面结识接引人。',[['知道了。',sect]])]));
 """)

@@ -112,7 +112,7 @@
    if(talking||viewing)return;
    const label=a.duel?(a.boss?'争域':'交战'):a.defiant?'负伤 · 不甘':a.boss===4?'森林领主':a.boss?'领兽':a.spirit?'灵种':a.hunt?'追猎':a.from?'逃离':a.vigor<.8?'负伤':'';
    if(label){
-     c.save();c.translate(a.x,a.y-(a.boss===4?159:a.boss?120:98)-8*a.tier-37/scale);c.scale(1/scale,1/scale);
+     c.save();c.translate(a.x,a.y-(a.boss===4?177:a.boss?120:98)-8*a.tier-37/scale);c.scale(1/scale,1/scale);
      c.font='bold 14px serif';c.textBaseline='middle';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#152420';
      c.strokeText(label,0,0);c.fillStyle=a.duel?'#ffaf81':'#ffe3a4';c.fillText(label,0,0);c.restore()
    }

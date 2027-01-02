@@ -127,6 +127,7 @@ const Canopy50=(()=>{
      if(radius(x,y)>R-136||x<795&&Math.abs(y-M)<690||distance(x,y)<103||Math.abs(y-M)<149||Math.abs(x-M)<108||random()<.08)continue;
      const stone=random()<.15,mag=.58+random()*.73;
      const obj={x,y,stone,mag,key:Math.floor(random()*5),r:mag*(stone?36:24)};
+     if(Math.hypot((x-M)/566,(y-M+78)/288)<1)continue;
      patches.set(i*160+j,obj);allTrees.push(obj)
    }
    function local(x,y){

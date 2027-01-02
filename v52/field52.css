@@ -1,0 +1,18 @@
+.world32 .cover32 .board32.hunt52 {
+ background:linear-gradient(132deg,#1c372ffb,#112822fc 64%,#273a2dfc);
+ border:1px solid #b5965f;box-shadow:0 0 0 3px #10231f,0 18px 60px #090d0d70;
+ color:#fff0c8;
+}
+.world32 .hunt52 .lifeHead36 strong {color:#ffe3a9}
+.world32 .hunt52 .lifeNote36,.world32 .hunt52 .lifeGrid36 button small {white-space:pre-line;line-height:1.43;color:#e1d6b7}
+.world32 .hunt52 .lifeNote36 {max-height:24cqh;overflow:auto;scrollbar-width:thin}
+.world32 .hunt52 .lifeGrid36 {overflow:auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em .75em;scrollbar-color:#c1a773 #1b332c;touch-action:pan-y}
+.world32 .hunt52 .lifeGrid36 button {border-radius:3px;border:1px solid #8c7c4c95;background:linear-gradient(90deg,#405540aa,#2a4239aa);color:#fff1cf;min-width:0;white-space:normal;text-align:left;padding:.45em .8em;line-height:1.35}
+.world32 .hunt52 .lifeGrid36 button small {display:block;white-space:pre-line;margin-top:.22em}
+.world32 .hunt52 .lifeGrid36 button.gold36 {color:#ffe09b;background:linear-gradient(90deg,#76542ac7,#483f26ad);border-color:#b59b58}
+.world32 .hunt52 .lifeGrid36 button.signet52 {border-left:4px solid var(--ink52);color:var(--ink52)}
+.world32 .hunt52 .lifeGrid36 button.fatal52,.world32 .cover32 .hunt52.danger52 .lifeHead36 strong {color:#ffb4a1!important}
+.world32 .hunt52 .lifeGrid36 button.fatal52 {background:#602b24!important;border-color:#cf8567!important}
+.world32 .hunt52 .lifeGrid36 button:disabled {opacity:.6}
+.world32 .hunt52 .lifeGrid36 button:enabled:hover {background-color:#a67b3f}
+@media(max-height:490px){.world32 .hunt52 .lifeGrid36 button{font-size:14px}.world32 .hunt52 .lifeGrid36 button small,.world32 .hunt52 .lifeNote36{font-size:12px}}

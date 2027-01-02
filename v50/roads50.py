@@ -170,7 +170,7 @@ exact('     if(dis(hero,a)<58&&withinReach471(a))return talk(a);','''     if(dis
 exact('Math.abs(hero.y-492)<41&&','Math.abs(hero.y-492)<55&&')
 # Preserve entry when deliberately walking into a door or clicking its step.
 # A parallel approach must not grab someone crossing the waterfront.
-exact('    if(!isDoor36(room,to)){',"""    if(!room&&!V.clear(0,[hero.x,hero.y],[x,y]))continue;
+exact('    if(!isDoor36(room,to)){',"""    if(!room&&(Math.abs(hero.x-x)>53||Math.abs(hero.y-y)>42||!V.clear(0,[hero.x,hero.y],[x,y])))continue;
     if(!isDoor36(room,to)){""")
 exact('     if(Math.abs(dx)>53||Math.abs(dy)>38)continue;',"""     if(!room&&to===10&&(Math.abs(dx)>32||Math.abs(dy)>24))continue;
      if(!room&&to===1&&Math.abs(dx)>28)continue;
@@ -178,5 +178,12 @@ exact('     if(Math.abs(dx)>53||Math.abs(dy)>38)continue;',"""     if(!room&&to=
 exact('const stepIn=vy<-.35*Math.abs(vx);','const stepIn=vy<-(room===0&&y>750?.20:.35)*Math.abs(vx);')
 exact('const slideIn=Math.abs(dy)<=16&&dx*vx>0&&vy<=0;', 'const slideIn=room!==0&&Math.abs(dy)<=16&&dx*vx>0&&vy<=0;')
 exact('if(Math.abs(hero.x-x)<32&&Math.abs(hero.y-y)<34&&(groundTap||inward>.5*Math.abs(vy)))','if(Math.abs(hero.x-x)<32&&Math.abs(hero.y-y)<34&&(groundTap||inward>.75*Math.abs(vy))&&V.clear(0,[hero.x,hero.y],[x,y]))')
+# Cache even a negative steering hint and skip OS key repeats. Act on the
+# first keyboard frame while retaining the analog easing for the touch pad.
+exact('if(t<hintAt471&&manual471)return manual471;', 'if(t<hintAt471)return manual471;')
+exact('if(t>=refresh48||!route48){','if(t>=refresh48){')
+exact('if(village&&!small&&!target&&!passing&&!viewing&&!talking){','if(village&&!pressed.size&&!small&&!target&&!passing&&!viewing&&!talking){')
+exact('   if(key49(e))return;',"""   if(e.type==='keydown'&&e.repeat&&pressed.has(e.code)){e.preventDefault();return}
+   if(key49(e))return;""")
 subprocess.run(['node','--check'],input=s,text=True,check=True)
 p.write_text(s)

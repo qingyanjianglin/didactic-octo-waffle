@@ -32,10 +32,22 @@ async function journey(b,compact){
   }
  })
  try{
-  await p.goto(base,{waitUntil:'domcontentloaded',timeout:55000})
+  if(live){
+   const old=new URL('../v49/',base).href
+   await p.goto(old,{waitUntil:'commit',timeout:55000})
+   await p.waitForURL(base,{waitUntil:'domcontentloaded',timeout:55000})
+   assert.match(await p.title(),/V50$/)
+   console.log('Old bookmark opened the current game at',p.url())
+  }else await p.goto(base,{waitUntil:'domcontentloaded',timeout:55000})
   await click(p.locator('.titleCard .choices button').filter({hasText:'开始旅程'}).first())
   await play('book');await p.locator('.atlas49 input').fill('蓝银草');await play('soul/plain29-16');await play('confirm')
-  await play('tab/2');await play('path/2');await cap('stats')
+  await play('tab/2')
+  const fits=await p.locator('.presets49').evaluate(el=>{
+   const box=el.parentNode.getBoundingClientRect()
+   return el.getBoundingClientRect().bottom<=box.bottom+1
+  })
+  assert(fits,'Show all eight stats and presets without scrolling')
+  await play('path/2');await cap('stats')
   await play('tab/7');await play('filter/7');await play('gift/60');await cap('trait')
   await play('start');await ready();await wait(320);await cap('village')
   assert.equal((await auto()).name,60);assert.equal((await auto()).stats.length,8)

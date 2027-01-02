@@ -147,11 +147,54 @@ function Grove50(wood){
    }
    g.restore()
  }
+ let spring;
+ function pool(){
+  if(spring)return spring;
+  const f=surface(672,350),g=f.getContext('2d'),r=rand(2954);
+  const shore=(a)=>1+.032*Math.sin(9*a)+.024*Math.cos(13*a)+.015*Math.cos(18*a);
+  const im=g.createImageData(672,350);
+  const colors=[[27,77,96],[34,99,119],[43,122,130],[74,154,140],[129,176,147],[119,143,108],[49,91,80]];
+  for(let y=0;y<350;y++)for(let x=0;x<672;x++){
+    let dx=(x-336)/306,dy=(y-175)/151,a=Math.atan2(dy,dx);
+    const d=Math.hypot(dx,dy)/shore(a),k=(672*y+x)*4;
+    if(d>1.035)continue;
+    const grain=r()*7+Math.sin(.15*x+Math.sin(y*.51))*3+Math.cos(y*.32+x*.02)*3;
+    const z=Math.min(5.99,Math.pow(d,3)*4+d*1.25+.04*grain),l=Math.max(0,z|0);
+    for(let j=0;j<3;j++)im.data[k+j]=colors[l][j]+(colors[l+1][j]-colors[l][j])*(z-l)+grain;
+    im.data[k+3]=Math.min(255,Math.max(0,Math.round(255*(1.035-d)/.09)))
+  }
+  g.putImageData(im,0,0);
+  for(let j=0;j<540;j++){
+   const a=r()*6.29,b=shore(a)*(.9+r()*.12),x=336+306*b*Math.cos(a),y=175+151*b*Math.sin(a);
+   if(Math.abs(y-214)<40)continue;
+   const w=2+r()*9;
+   oval(g,'#123f4777',x,y+2,w,w*.55);
+   oval(g,j%3?'#386755':'#637665',x,y,w,w*.48);
+   oval(g,j%3?'#729455':'#9baa89',x-1,y-2,w*.83,w*.31);
+   if(j%13===0)for(let k=0;k<8;k++){
+    g.fillStyle=k%2?'#638b56':'#9cb464';g.fillRect(x+r()*13-6,y-10*r(),1,7)
+   }
+  }
+  // A worn stone crossing follows the main trail. The shallows beside it stay open.
+  for(let i=0;i<29;i++)for(let j=0;j<3;j++){
+   const x=17+22*i+(j%2)*6,y=214+(j-1)*16+Math.round(8*Math.sin(i*.31)+r()*4);
+   const w=19+(r()*4|0),h=13+(r()*3|0);
+   g.fillStyle='#0f3d4ea8';g.fillRect(x-1,y-4,w+3,h+3);
+   g.fillStyle='#374e4a';g.fillRect(x,y-6,w,h+1);
+   g.fillStyle=['#849489','#91a08c','#718884'][r()*3|0];g.fillRect(x,y-8,w,h-1);
+   g.fillStyle='#b5bda0';g.fillRect(x+1,y-8,w-3,1);
+   for(let k=0;k<11;k++){
+     g.fillStyle=k%2?'#213f3b40':'#d7e9b64f';g.fillRect(x+r()*(w-3),y-7+r()*(h-4),3,1)
+   }
+  }
+  return spring=f
+ }
  function draw(g,left,top,w,h,t,hero,cast){
   g.save();g.imageSmoothingEnabled=false;
   for(let j=Math.floor(top/sizes);j<=(top+h)/sizes;j++)for(let i=Math.floor(left/sizes);i<=(left+w)/sizes;i++)
     g.drawImage(tile(i,j),i*sizes,j*sizes,sizes+.4,sizes+.4);
   const near=grove.filter(a=>a.x>=left-223&&a.x<=left+w+220&&a.y>=top-45&&a.y<=top+h+382);
+  const actors=hero?[hero,...cast.filter(a=>!a.down&&a.x>left-140&&a.x<left+w+140&&a.y>top-50&&a.y<top+h+130)]:[];
   for(const a of near){
    const {x,y,mag:k}=a;
    oval(g,'#10232830',x+25*k,y-9*k,97*k,34*k);
@@ -160,24 +203,33 @@ function Grove50(wood){
   // Clear spring in the deep woods. The shallows remain walkable.
   if(left+w>14160){
    const x=14790,y=M-78;
-   for(let j=0;j<7;j++){
-    oval(g,['#294948','#4d7464','#97b590','#50988b','#428a86','#307478','#276575'][j],x,y,626-j*45,319-j*24);
-   }
+   g.drawImage(pool(),x-672,y-350,1344,700);
    const r=rand(71);
    for(let j=0;j<168;j++){
      const u=r()*6.28,v=Math.sqrt(r());
+     if(Math.abs(241*v*Math.sin(u)-78)<61)continue;
      g.fillStyle=j%8?'#9ee5cc79':'#e9ffe6';
      g.fillRect(x+498*v*Math.cos(u)+Math.sin(t+j*2)*9,y+241*v*Math.sin(u),3+r()*21,1+r()*2);
    }
    g.strokeStyle='#a0f7de88';g.lineWidth=2;
-   for(let j=0;j<6;j++){const k=(j+t*.53)%6;g.beginPath();g.ellipse(x,y,17+k*26,7+k*10,0,0,6.29);g.stroke()}
+   for(let j=0;j<5;j++){const k=(j+t*.53)%5;g.beginPath();g.ellipse(x,y-52,11+k*19,4+k*7,0,0,6.29);g.stroke()}
+   for(const a of actors)if(Math.abs(a.y-M)>64&&Math.hypot((a.x-x)/553,(a.y-y)/289)<1){
+    for(let j=0;j<2;j++){let u=(t*1.5+j)%2;g.beginPath();g.ellipse(a.x,a.y,27+u*12,7+u*3,.02,0,6.29);g.stroke()}
+   }
   }
   // Small stone markers along the main trail.
   for(const [j,[x,y]] of nodes.entries())if(x>left-66&&x<left+w+66)beacon(g,x,y,j,t);
   for(const a of near){
     const {x,y,mag:k,key:n,stone}=a,z=zone(x),pal=n===0?5:n===1?Math.max(0,z-1):z;
     const sprite50=sprite(pal,n,stone);
-    g.drawImage(sprite50,x-150*k,y-306*k,300*k,332*k)
+    // Fade leaves when a walker passes behind them. Actors stay fully opaque.
+    let opacity=1;
+    if(!stone)for(const a of actors){
+      if(a.y>=y||a.y<y-336*k||Math.abs(a.x-x)>174*k)continue;
+      const r=Math.hypot((a.x-x)/(135*k),(a.y-y+153*k)/(143*k));
+      opacity=Math.min(opacity,Math.max(.28,.28+1.65*(r-.66)))
+    }
+    g.globalAlpha=opacity;g.drawImage(sprite50,x-150*k,y-306*k,300*k,332*k);g.globalAlpha=1
   }
   // Moss, low ferns and small clusters of flowers flanking the paths.
   for(let ix=Math.floor((left-50)/56);ix*56<left+w+90;ix++){

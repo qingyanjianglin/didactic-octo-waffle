@@ -1,4 +1,4 @@
-"""Assemble the standalone web release, preserving the entire previous release and its local saves."""
+"""Build the current game with local save migration and no obsolete character sheets."""
 from pathlib import Path
 import sys,subprocess,json,hashlib
 d=Path(sys.argv[1])

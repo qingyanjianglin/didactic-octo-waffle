@@ -215,6 +215,13 @@ edit("/* Character folio */", """/* V50 two independent stat pools and trait fil
 #overlay .dual50 .attribute50 b{font:700 1em/1.1 var(--type)}
 #overlay .dual50 .attribute50 span small{display:block;line-height:1.21;font-size:clamp(10px,1.29cqw,16px)}
 #overlay .dual50 .attribute50 button{font-size:1.15em;min-height:25px;height:80%;padding:0}
+@container(max-height:480px){
+ #overlay .creator49 .dual50{height:calc(100% - 31px);min-height:122px}
+ #overlay .creator49 .dual50>.pool50{grid-template-rows:18px repeat(4,minmax(25px,1fr))}
+ #overlay .creator49 .dual50 .attribute50 b{display:block;font-size:.93em;line-height:1.03}
+ #overlay .creator49 .dual50 .attribute50 span small{font-size:10px;line-height:1.08}
+ #overlay .creator49 .dual50+.presets49{height:30px}
+}
 #overlay .filters50{display:flex;gap:.45em;height:18%;min-height:30px;margin-bottom:1.2cqh}
 #overlay .filters50 button{flex:1;background:#18302c;color:#ffe4ad;border:1px solid #d5bd7c77}
 #overlay .creator49 .gates49.choices50{min-height:78%;grid-template-rows:repeat(2,minmax(60px,1fr))}

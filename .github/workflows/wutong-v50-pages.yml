@@ -246,15 +246,24 @@ jobs:
           set -euo pipefail
           game="${SITE%/}/play/"
           test "$game" = "https://qingyanjianglin.github.io/didactic-octo-waffle/play/"
-          for old in v31.html v44/ v45/ v46/ v47.1/ v48/ v48.1/ v48.2/ v48.3/ v49/; do
-            curl -fsS --retry 4 --retry-all-errors --max-time 20 "${SITE%/}/$old" -o retired
-            cmp published/index.html retired
+          check_current() {
+            local path="$1" expected="$2"
+            for pause in 0 2 5 10 15 20 30; do
+              sleep "$pause"
+              if curl -fsS --max-time 20 "$path" -o check-file && cmp -s "$expected" check-file; then return 0; fi
+            done
+            echo "Public content mismatch at $path" >&2
+            return 1
+          }
+          for old in '' v31.html v44/ v45/ v46/ v47.1/ v48/ v48.1/ v48.2/ v48.3/ v49/ v50/; do
+            check_current "${SITE%/}/$old" published/index.html
+            echo "Verified redirect from /${old}"
           done
+          test "$(curl --max-time 30 -sS -o /dev/null -w '%{http_code}' "${SITE%/}/v49/play27.js")" = 404
           for path in index.html field-gorge.webp play27.js blood28.js style27.css sw.js weather45.js env45-rumble.mp3 env45-thunder47.mp3 field48.css create45.css map46.css village35.webp homes35.webp farm35.webp rooms35.webp env45-bird0.mp3 env45-hen0.mp3 env45-hen1.mp3 fauna49-{cat,dog,cow,duck,bird4,bird5,flap}.mp3 env45-rain.mp3 voice47-{01..10}.mp3; do
             url="$game$path"
             if [ "$path" = index.html ]; then url="$game"; fi
-            curl --silent --show-error --fail --retry 5 --retry-all-errors --retry-delay 4 --max-time 20 "$url" -o check-file
-            cmp "public/v50/$path" check-file
+            check_current "$url" "public/v50/$path"
             echo "Public check passed for $url"
           done
           echo "[Play Wutong V50]($game)" >> "$GITHUB_STEP_SUMMARY"

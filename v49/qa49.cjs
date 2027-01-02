@@ -91,14 +91,16 @@ async function play(browser,v) {
  }
  async function pet(name,option,n) {
   const target=sel('.npc32[aria-label$="'+name+'"]')
-  await target.click();await see(menu);await reply(option);await advance();await snap(n)
+  if((await text('.hand32')).includes(name))await key('e')
+  else await target.click()
+  await see(menu);await reply(option);await advance();await snap(n)
   log('PET',name,await text('.say32'));await close()
  }
  async function west(){
   await y(498);await x(1155)
   await pet('芦花鸡','轻抚羽毛','hen')
   await x(670);await pet('黄牛','摸摸牛头','ox')
-  await x(569);await pet('橘猫','挠挠下巴','cat')
+  await x(569);await y(458);await pet('橘猫','挠挠下巴','cat')
   await y(493);await x(1111);await door('w',7);await y(369)
   await talk(/万掌柜/);await snap('counter')
   await reply('窗边');await advance();log('conversation',await text('.say32'));await close()
@@ -125,7 +127,7 @@ async function play(browser,v) {
  }
  async function meditate(){
   const p=await trip();await keys('m',735);await see('.bar49')
-  await page.locator('.readout49').filter({hasText:'战技经验 +1'}).waitFor({timeout:10500})
+  await page.locator('.readout49').filter({hasText:'入定 1 / 9'}).waitFor({timeout:10500})
   await snap('meditate');await close();await sel('.bar49').waitFor({state:'detached'});await wait(260)
   const q=await trip();log('MEDITATE',JSON.stringify([p,q]))
   assert(q.skill>(p.skill||0)&&q.food<p.food&&q.time>p.time)
@@ -141,7 +143,8 @@ async function play(browser,v) {
    }
    await sel('.right48 [aria-label="武魂"]').click();await snap('soul');await close()
    await sel('.quest48').click();await see('.life36');await close()
-   await meditate()
+   await x(2010);await y(445);await talk(/村长/);await reply('武馆怎么走');await advance();await snap('chief')
+   await reply('标记木人桩');await y(510);await meditate()
   }
   if(!v)await west()
   await basket()

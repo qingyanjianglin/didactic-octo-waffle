@@ -1,0 +1,274 @@
+name: Publish Wutong V50 forest
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wutong-v50-pages.yml', 'v50/**']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 19
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out previous verified V31 release
+        uses: actions/checkout@v6
+        with:
+          ref: 2190b135bff576f2b23a1d6370e26aa449dfcd18
+          path: previous
+          persist-credentials: false
+      - name: Check out original V44 archive parts
+        uses: actions/checkout@v6
+        with:
+          ref: 2299c54437eb467e300eeb5caf43d923bc3f2501
+          path: release44
+          persist-credentials: false
+      - name: Check out verified V45 changes
+        uses: actions/checkout@v6
+        with:
+          ref: faafa2e8b006d31148c3c4707c31dad538f9b5a9
+          path: release45
+          persist-credentials: false
+      - name: Check out verified V46 changes
+        uses: actions/checkout@v6
+        with:
+          ref: 19abf1b05de0e29d9e17f591517ad5d5535a8ece
+          path: release46
+          persist-credentials: false
+      - name: Check out V47.1 browser assets
+        uses: actions/checkout@v6
+        with:
+          ref: 7d7aafab6f4efb610be60af1daaa4d1cf0321442
+          path: release471
+          persist-credentials: false
+      - name: Check out the V48 browser update 
+        uses: actions/checkout@v6
+        with:
+          ref: fe9456e7ca3c78c2c81bf63453719e8fef95b933
+          path: release48
+          persist-credentials: false
+      - name: Check out V48.1 changes
+        uses: actions/checkout@v6
+        with:
+          ref: cfe6116865bf805efff5fe12f0c0ca4a33155e8d
+          path: release481
+          persist-credentials: false
+      - name: Check out V48.2 music player and tests
+        uses: actions/checkout@v6
+        with:
+          ref: 7c47b566f086935e6e903973179bc8252224a4cc
+          path: release482
+          persist-credentials: false
+      - name: Check out V48.3 music update
+        uses: actions/checkout@v6
+        with:
+          ref: 05840faf0dadc0093a87b5ed98de09f01186cb7d
+          path: release483
+          persist-credentials: false
+      - name: Verify prior releases and assemble V48 from its own manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat previous/parts/part-* > previous.zip
+          echo "80356568e4d436a339c299f2e254076ed70ca13c0da8e1dd2797f7f3c5de5d03  previous.zip" | sha256sum -c -
+          unzip -q previous.zip
+          grep -q 'V31</title>' public/index.html
+          cmp public/index.html public/v31.html
+          cat release44/v44-parts/part-* > v44.zip
+          echo "da2799214c6512534d52264160037e887a6db201f5563ef6dc60c5ff90315c74  v44.zip" | sha256sum -c -
+          unzip -q v44.zip -d public
+          grep -q '大陆神途 · V44</title>' public/v44/index.html
+          test "$(find public/v44 -maxdepth 1 -type f | wc -l)" -eq 836
+          for script in public/v44/*.js; do node --check "$script"; done
+          echo "46d3e8a61403430dbb7d4b192b124413d9604b3bfae20892119546a16fa933f6  release45/delta.zip" | sha256sum -c -
+          cp -a public/v44 public/v45
+          unzip -oq release45/delta.zip -d public
+          grep -q '大陆神途 · V45</title>' public/v45/index.html
+          test "$(find public/v45 -maxdepth 1 -type f | wc -l)" -eq 849
+          (cd public/v45 && export LC_ALL=C && sha256sum ./*) > v45.sha256
+          echo "94dfbd64a5c1b1c47358ee0bcac906aa05534a841a81596aac828c254057c9f3  v45.sha256" | sha256sum -c -
+          for script in public/v45/*.js; do node --check "$script"; done
+          echo "c4495a54c0f72ecd3a82695b3c9c34b9d01d5663a6fff059bd27f7744424f2b6  release46/delta.zip" | sha256sum -c -
+          cp -a public/v45 public/v46
+          unzip -oq release46/delta.zip -d public
+          grep -q '大陆神途 · V46</title>' public/v46/index.html
+          test "$(find public/v46 -maxdepth 1 -type f | wc -l)" -eq 852
+          (cd public/v46 && export LC_ALL=C && sha256sum ./*) > v46.sha256
+          echo "13e5bcf16df112c3e147cabd0fc9ac64bba038b3130f2e21dca36b2b32abdad3  v46.sha256" | sha256sum -c -
+          for script in public/v46/*.js; do node --check "$script"; done
+          cat release471/v47.1-parts/part-* > v47.1.zip
+          echo "0893ac70e567ec1b1d1bcc3f1947d581c55a6f5a8f5715b70b3cbfb949f31c2a  v47.1.zip" | sha256sum -c -
+          cp -a public/v46 public/v47.1
+          unzip -oq v47.1.zip -d public
+          grep -Fq '大陆神途 · V47.1</title>' public/v47.1/index.html
+          test "$(find public/v47.1 -maxdepth 1 -type f | wc -l)" -eq 865
+          test "$(find public/v47.1 -name 'voice47-*.mp3' | wc -l)" -eq 10
+          (cd public/v47.1 && export LC_ALL=C && sha256sum ./*) > v47.1.sha256
+          echo "3d658e2f807fee52159ae9076f420e3b44b8b0806c64510288d0ceff9b8ad61a  v47.1.sha256" | sha256sum -c -
+          for script in public/v47.1/*.js; do node --check "$script"; done
+          cat release48/v48-parts/part-* > v48.zip
+          echo "66f16e42f440c2fd857bb49c8e4c0fbeec5923ece56160441ee10295aebfd47f  v48.zip" | sha256sum -c -
+          unzip -q v48.zip
+          while IFS= read -r asset; do
+            [[ "$asset" =~ ^[A-Za-z0-9.-]+$ ]]
+            test -f "public/v47.1/$asset"
+            cp "public/v47.1/$asset" "v48/$asset"
+          done < reuse48.txt
+          mv v48 public/v48
+          (cd public/v48 && export LC_ALL=C && sha256sum ./*) > v48.sha256
+          echo "6a2bfe407720c50a8dad90f8529b6bd0f587f5ad2eeb84769d7aca01507dbadb  v48.sha256" | sha256sum -c -
+          test "$(find public/v48 -type f | wc -l)" -eq 811
+          test "$(find public/v48 -name '*.mp3' | wc -l)" -eq 30
+          grep -Fq '大陆神途 · V48</title>' public/v48/index.html
+          if grep -E '旧版地图与旧章|oldWorld|按旧章节接续' public/v48/*.js; then exit 1; fi
+          for script in public/v48/*.js; do node --check "$script"; done
+          touch public/.nojekyll
+          cat release481/part-* > v481.zip
+          echo "8485a681dbaf6e185cf390c739af92c68e18e0ddb509f674f72ff1e6fb57fb1d  v481.zip" | sha256sum -c -
+          cp -a public/v48 public/v48.1
+          cd public/v48.1
+          unzip -oq ../../v481.zip
+          rm -- weapon40-14-2.webp weapon40-14-27.webp weapon40-14-9.webp weapon40-14-26.webp weapon40-14-22.webp weapon40-14-25.webp weapon40-14-29.webp weapon40-14-30.webp weapon40-14-33.webp weapon40-15-2.webp weapon40-15-27.webp weapon40-15-9.webp weapon40-15-26.webp weapon40-15-22.webp weapon40-15-25.webp weapon40-15-29.webp weapon40-15-30.webp weapon40-15-33.webp castB31-2.webp castB31-3.webp
+          sed -i -E 's/^[^{}]*\.explore[ ]*\{[^}]*\}//' style27.css
+          sed -i 's/V48</V48.1</g' index.html
+          sed -i "s/gorge:'gorge'/gorge:'field-gorge'/" play27.js
+          test -s field-gorge.webp
+          grep -q "gorge:'field-gorge'" play27.js
+          for script in *.js; do node --check "$script"; done
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import hashlib,json,re
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          d={f.name:sha(f.read_bytes()) for f in sorted(Path('.').iterdir()) if f.name!='sw.js'}
+          assert len(d)==790
+          def pack(obj):return json.dumps(obj,separators=(',',':'))
+          assert sha(pack({k:v for k,v in d.items() if k!='index.html'}).encode())=="161b53a129f8e84177772f524ab56f6bd7df31c2224160830f59734191b595cb"
+          p=Path('sw.js')
+          s=p.read_text()
+          print('worker',s[:150],s[-120:])
+          i=s.rfind('})(')
+          assert i>0
+          p.write_text(s[:i+3]+json.dumps(sha(pack(d).encode()))+','+pack(d)+');\n')
+          print('Size comparison',[(f,sum(x.stat().st_size for x in Path('../'+f).iterdir())) for f in ('v47.1','v48','v48.1')])
+          PYCODE
+          node --check sw.js
+          cd ../..
+          cp -a public/v48.1 public/v48.2
+          cd public/v48.2
+          python3 ../../release482/make482.py .
+          node --check play27.js
+          node --check sw.js
+          grep -Fq 'V48.2</title>' index.html
+          cd ../..
+          cp -a public/v48.2 public/v48.3
+          cd public/v48.3
+          python3 ../../release483/make483.py .
+          node --check play27.js
+          node --check sw.js
+          grep -Fq 'V48.3</title>' index.html
+          test "$(find . -name 'score-*.mp3' | wc -l)" -eq 0
+          test "$(find . -name '*.mp3' | wc -l)" -eq 21
+      - name: Check out V49 code and desktop browser checks
+        uses: actions/checkout@v6
+        with:
+          path: release49
+          persist-credentials: false
+          sparse-checkout: |
+            v49
+            v50
+      - name: Build V49 from the public release
+        run: |
+          set -euo pipefail
+          cp -a public/v48.3 public/v49
+          python3 release49/v49/build.py public/v49
+          cp release49/v49/sounds/fauna49-{cat,dog,cow,duck,bird4,bird5,flap}.mp3 public/v49/
+          python3 release49/v49/fauna_patch.py public/v49
+          python3 release49/v49/routefix.py public/v49
+          grep -Fq 'V49</title>' public/v49/index.html
+          test "$(find public/v49 -name '*.mp3' | wc -l)" -eq 28
+          test "$(find public/v49 -name '*.m4a' | wc -l)" -eq 0
+      - name: Assemble V50, verify both stat pools, trails, roads, interactions and saves
+        run: |
+          set -euo pipefail
+          cp -a public/v49 public/v50
+          if ! command -v magick >/dev/null && ! command -v convert >/dev/null; then sudo apt-get -qq install -y imagemagick; fi
+          python3 release49/v50/release.py public/v50
+          grep -Fq 'V50</title>' public/v50/index.html
+          test "$(find public/v50 -name '*.mp3' | wc -l)" -eq 28
+          test "$(find public/v50 -name '*.m4a' | wc -l)" -eq 0
+          node release49/v50/traits50-test.cjs public/v50
+          node release49/v50/roads50-test.cjs public/v50
+          node release49/v50/forest-test.cjs public/v50
+          npm install --prefix release49/v50 --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
+          if [ -z "$(fc-list :lang=zh)" ]; then sudo apt-get -qq install -y fonts-wqy-zenhei || true; fi
+      - name: Check first frames and walk from creation to the deepest woods in Chrome
+        timeout-minutes: 8
+        run: |
+          python3 -m http.server 8450 --bind 127.0.0.1 --directory public > /dev/null 2>&1 &
+          node release49/v50/artplay50.cjs
+          node release49/v50/travel50.cjs
+      - name: Keep the test screens for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-v50-${{ github.run_attempt }}
+          path: proof
+          retention-days: 2
+      - name: Retire old games and publish only the tested release
+        run: |
+          python3 release49/v50/publish.py public/v50 published
+          node --check published/v49/sw.js
+          test "$(find published -name play27.js | wc -l)" -eq 1
+          test "$(find published -name blood28.js | wc -l)" -eq 1
+      - name: Upload current game
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: published
+          name: github-pages-v50-attempt-${{ github.run_attempt }}
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-v50-attempt-${{ github.run_attempt }}
+      - name: Check public game without credentials
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          game="${SITE%/}/play/"
+          test "$game" = "https://qingyanjianglin.github.io/didactic-octo-waffle/play/"
+          for old in v31.html v44/ v45/ v46/ v47.1/ v48/ v48.1/ v48.2/ v48.3/ v49/; do
+            curl -fsS --retry 4 --retry-all-errors --max-time 20 "${SITE%/}/$old" -o retired
+            cmp published/index.html retired
+          done
+          for path in index.html field-gorge.webp play27.js blood28.js style27.css sw.js weather45.js env45-rumble.mp3 env45-thunder47.mp3 field48.css create45.css map46.css village35.webp homes35.webp farm35.webp rooms35.webp env45-bird0.mp3 env45-hen0.mp3 env45-hen1.mp3 fauna49-{cat,dog,cow,duck,bird4,bird5,flap}.mp3 env45-rain.mp3 voice47-{01..10}.mp3; do
+            url="$game$path"
+            if [ "$path" = index.html ]; then url="$game"; fi
+            curl --silent --show-error --fail --retry 5 --retry-all-errors --retry-delay 4 --max-time 20 "$url" -o check-file
+            cmp "public/v50/$path" check-file
+            echo "Public check passed for $url"
+          done
+          echo "[Play Wutong V50]($game)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Play the anonymous public release from a fresh browser
+        timeout-minutes: 7
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          node release49/v50/travel50.cjs "${SITE%/}/play/"
+      - name: Keep the live test screenshots
+        if: steps.deployment.outcome == 'success' && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-v50-${{ github.run_attempt }}
+          path: proof
+          retention-days: 2
